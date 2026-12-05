@@ -817,6 +817,7 @@ body[data-view="fantasy"] .hero,body[data-view="fantasy"] .ticker,body[data-view
 .fx-name{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px;line-height:1.2}
 .fx-name img{width:20px;height:20px;flex:0 0 auto}
 .fx-meta{font-size:13px;color:var(--muted);margin-top:2px}
+.fx-line{color:var(--navy);font-weight:600}
 .fx-pts{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;color:var(--navy);white-space:nowrap}
 .fx-btn{min-height:40px;padding:0 12px;border:1.5px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);font-weight:700;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .fx-btn.main{background:var(--navy);color:var(--white)}
@@ -2001,17 +2002,17 @@ body:not([data-view="semana"]) .install-cta{display:none}
 <div class="fx-head">
   <div class="fx-head-top"><span class="fx-tag" id="fxWeekTag">Fantasy · Semana en curso</span><span class="fx-upd" id="fxUpd"></span></div>
   <h2 class="fx-title">FANTASY</h2>
-  <p class="fx-sub">Arma tu alineación con <b>$50,000</b> de presupuesto. Los puntos salen solos de las estadísticas de ESPN.</p>
+  <p class="fx-sub">Arma tu alineación con <b>$50,000</b> de presupuesto. Precios y puntos salen solos de Sleeper.</p>
 </div>
 <details class="fx-rules">
   <summary>¿Cómo se juega?</summary>
   <ul>
     <li>Cada semana eliges 8 jugadores: <b>1 QB, 2 RB, 3 WR, 1 TE y 1 FLEX</b> (el FLEX puede ser RB, WR o TE).</li>
-    <li>Cada jugador tiene un precio según sus puntos de las últimas 3 semanas. Tu alineación no puede pasar de <b>$50,000</b>.</li>
+    <li>Cada jugador tiene un precio según los puntos que Sleeper le proyecta para la semana (los lesionados fuera no aparecen). Tu alineación no puede pasar de <b>$50,000</b>.</li>
     <li>Varios pueden elegir al mismo jugador.</li>
     <li>Cada jugador se cierra cuando empieza su partido: ya no lo puedes quitar, y no puedes meter a alguien cuyo partido ya empezó.</li>
     <li>Las alineaciones de los demás se revelan jugador por jugador, al kickoff de cada partido.</li>
-    <li><b>Puntos (PPR):</b> 1 por recepción · 1 por cada 10 yardas corridas o recibidas · 1 por cada 25 yardas de pase · 6 por TD corrido o recibido · 4 por TD de pase · −2 por intercepción · −2 por balón suelto perdido.</li>
+    <li><b>Puntos (PPR):</b> 1 por recepción · 1 por cada 10 yardas corridas o recibidas · 1 por cada 25 yardas de pase · 6 por TD corrido o recibido · 4 por TD de pase · −2 por intercepción · −2 por balón suelto perdido · 2 por conversión de 2 puntos · 6 por TD de regreso de patada.</li>
     <li>Gana quien haga más puntos en la semana; la tabla general suma todas las semanas. Solo es para presumir.</li>
   </ul>
 </details>
@@ -3271,10 +3272,10 @@ body:not([data-view="semana"]) .install-cta{display:none}
   var root=$('viewFantasy'); if(!root) return;
   var MEMBERS=["MARES","PALA","BER","DVD","EMI","MONROY","BUJA","CORREA"];
   var SLOTS=[['QB','QB',['QB']],['RB1','RB',['RB']],['RB2','RB',['RB']],['WR1','WR',['WR']],['WR2','WR',['WR']],['WR3','WR',['WR']],['TE','TE',['TE']],['FLEX','FLEX',['RB','WR','TE']]];
-  var CAP=50000, API='https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
+  var CAP=50000, API='https://site.api.espn.com/apis/site/v2/sports/football/nfl/', SLP='https://api.sleeper.com/', SLP1='https://api.sleeper.app/v1/';
   var INJ={'Out':'FUERA','Questionable':'DUDA','Doubtful':'DUDOSO','Injured Reserve':'IR','Suspension':'SUSP.'};
   var db=null, me=null, role=null, uid=null, started=false;
-  var W=null, KEY='', pool=null, mine={}, picks={}, stat={}, live={}, liveDone={}, results=[];
+  var W=null, KEY='', pool=null, src='espn', lines={}, mine={}, picks={}, stat={}, live={}, liveDone={}, results=[];
   var tab='mine', openSlot=null, expanded=null, busy=false, timer=null;
   var msgEl=$('fxMsg'), loginBtn=$('fxLogin'), main=$('fxMain');
 
@@ -3317,7 +3318,38 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return Math.max(3000,Math.min(9900,Math.round((b[0]+b[1]*avg)/100)*100))
   }
 
-  /* ---------- Precios de la semana ---------- */
+  /* ---------- Sleeper: proyecciones y estadísticas ---------- */
+  function slPts(x){x=x||{};var g=function(k){return +x[k]||0};
+    return g('pass_yd')*0.04+g('pass_td')*4-g('pass_int')*2+g('rush_yd')*0.1+g('rush_td')*6+g('rec')+g('rec_yd')*0.1+g('rec_td')*6
+      -g('fum_lost')*2+2*(g('pass_2pt')+g('rush_2pt')+g('rec_2pt'))+6*(g('kr_td')+g('pr_td'))}
+  function slLine(x){x=x||{};var g=function(k){return Math.round(+x[k]||0)},out=[];
+    if(g('pass_att'))out.push(g('pass_cmp')+'/'+g('pass_att')+', '+g('pass_yd')+' yds pase'+(g('pass_td')?', '+g('pass_td')+' TD':'')+(g('pass_int')?', '+g('pass_int')+' INT':''));
+    if(g('rush_att'))out.push(g('rush_att')+' acarreos, '+g('rush_yd')+' yds'+(g('rush_td')?', '+g('rush_td')+' TD':''));
+    if(g('rec')||g('rec_tgt'))out.push(g('rec')+' rec, '+g('rec_yd')+' yds'+(g('rec_td')?', '+g('rec_td')+' TD':''));
+    if(g('fum_lost'))out.push(g('fum_lost')+' balón perdido');
+    var c2=g('pass_2pt')+g('rush_2pt')+g('rec_2pt'); if(c2)out.push(c2+' conv. de 2');
+    return out.join(' · ')}
+  function slSalary(pos,proj){
+    var b={QB:[4000,190],RB:[3000,260],WR:[3000,260],TE:[2500,280]}[pos]||[3000,260];
+    return Math.max(3000,Math.min(10000,Math.round((b[0]+b[1]*proj)/100)*100))}
+  function buildPoolSleeper(){
+    say('Preparando los precios de la semana con las proyecciones de Sleeper…');
+    var kick={}; W.events.forEach(function(g){kick[g.home.abbr]=[g,g.away.abbr,0];kick[g.away.abbr]=[g,g.home.abbr,1]});
+    return getJ(SLP+'projections/nfl/'+W.season+'/'+W.week+'?season_type=regular&position%5B%5D=QB&position%5B%5D=RB&position%5B%5D=WR&position%5B%5D=TE').then(function(rows){
+      var p={};
+      (rows||[]).forEach(function(r){
+        var pl=r.player||{}, pos=pl.position, t=ab(r.team||pl.team), k=kick[t], proj=slPts(r.stats);
+        if(['QB','RB','WR','TE'].indexOf(pos)<0||!k||proj<2) return;
+        if(/^(Out|IR|PUP|Sus|NA|DNR)/i.test(pl.injury_status||'')) return;
+        var x={n:((pl.first_name||'')+' '+(pl.last_name||'')).trim(),t:t,o:k[1],at:k[2],pos:pos,a:Math.round(proj*10)/10,s:slSalary(pos,proj),k:k[0].k,g:k[0].id};
+        if(pl.injury_status) x.i=String(pl.injury_status);
+        p[String(r.player_id)]=x;
+      });
+      if(Object.keys(p).length<40) throw new Error('pocas proyecciones');
+      src='sleeper'; return p;
+    })
+  }
+  /* ---------- Precios de la semana (respaldo con ESPN) ---------- */
   function buildPool(){
     var w=W.week, prev=[]; for(var i=w-1;i>=Math.max(1,w-3);i--) prev.push(i);
     var tot={}, games={}, n=0, all=0;
@@ -3347,16 +3379,16 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function loadPool(){
     var ref=db.collection('fantasy_pool').doc(KEY), lsKey='fx_pool_'+KEY;
     return ref.get().then(function(d){
-      if(d.exists) return d.data().p;
-      return buildPool().then(function(p){
+      if(d.exists){src=d.data().src||'espn';return d.data().p}
+      return buildPoolSleeper().catch(function(){src='espn';return buildPool()}).then(function(p){
         if(!Object.keys(p).length) throw new Error('vacio');
-        return ref.set({season:W.season,week:W.week,cap:CAP,by:me,createdAt:firebase.firestore.FieldValue.serverTimestamp(),p:p})
-          .then(function(){return p},function(){return ref.get().then(function(d2){return d2.exists?d2.data().p:p},function(){return p})});
+        return ref.set({season:W.season,week:W.week,cap:CAP,src:src,by:me,createdAt:firebase.firestore.FieldValue.serverTimestamp(),p:p})
+          .then(function(){return p},function(){return ref.get().then(function(d2){if(d2.exists){src=d2.data().src||'espn';return d2.data().p}return p},function(){return p})});
       })
     },function(e){
       var c=null; try{c=JSON.parse(localStorage.getItem(lsKey)||'null')}catch(x){}
-      if(c) return c; if(denied(e)) throw e; return buildPool();
-    }).then(function(p){try{localStorage.setItem(lsKey,JSON.stringify(p))}catch(x){} return p})
+      if(c&&c.p){src=c.src||'espn';return c.p} if(denied(e)) throw e; return buildPoolSleeper().catch(function(){src='espn';return buildPool()});
+    }).then(function(p){try{localStorage.setItem(lsKey,JSON.stringify({p:p,src:src}))}catch(x){} return p})
   }
 
   /* ---------- Alineaciones ---------- */
@@ -3404,6 +3436,9 @@ body:not([data-view="semana"]) .install-cta{display:none}
 
   /* ---------- Puntos en vivo ---------- */
   function refreshLive(){
+    if(src==='sleeper') return getJ(SLP1+'stats/nfl/regular/'+W.season+'/'+W.week).then(function(st){
+      st=st||{}; Object.keys(pool).forEach(function(id){var x=st[id]; if(x){live[id]=slPts(x);lines[id]=slLine(x)}})
+    },function(){});
     var evs=W.events.filter(function(g){return g.state!=='pre'&&!liveDone[g.id]});
     return pmap(evs,6,function(g){return getJ(API+'summary?event='+g.id).then(function(s){
       var o={}; boxPts(s,o); Object.keys(o).forEach(function(pid){live[pid]=o[pid]});
@@ -3437,7 +3472,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     var p=pool[pid]; if(!p) return '<span class="fx-meta">Jugador no disponible</span>';
     var inj=p.i?' <span class="fx-inj">'+esc(INJ[p.i]||p.i)+'</span>':'';
     var lg=logo(p.t)?'<img src="'+logo(p.t)+'" alt="" loading="lazy">':'';
-    return '<div class="fx-name">'+lg+esc(p.n)+inj+'</div><div class="fx-meta">'+esc(p.pos)+' · '+esc(p.t)+(p.at?' @ ':' vs ')+esc(p.o)+' · '+esc(when(p.k))+' · '+money(p.s)+(showPts?'':' · prom. '+pts(p.a)+' pts')+'</div>'
+    return '<div class="fx-name">'+lg+esc(p.n)+inj+'</div><div class="fx-meta">'+esc(p.pos)+' · '+esc(p.t)+(p.at?' @ ':' vs ')+esc(p.o)+' · '+esc(when(p.k))+' · '+money(p.s)+(showPts?'':(src==='sleeper'?' · proy. ':' · prom. ')+pts(p.a)+' pts')+'</div>'+(showPts&&lines[pid]?'<div class="fx-meta fx-line">'+esc(lines[pid])+'</div>':'')
   }
   function renderMine(){
     var now=Date.now(), used=spent(mine), left=CAP-used, n=Object.keys(mine).length;
@@ -3480,7 +3515,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       rows.map(function(r,i){
         var det='';
         if(expanded===r.m){var lu=picks[r.m]||{};det='<tr class="fx-detail"><td colspan="4">'+SLOTS.map(function(s){var v=lu[s[0]];
-          return '<div><b>'+s[1]+':</b> '+(v==='?'?'<span class="hid">🔒 se revela al kickoff</span>':v&&pool[v]?esc(pool[v].n)+' ('+esc(pool[v].t)+') · '+pts(live[v]||0)+' pts':'<span class="hid">—</span>')+'</div>'}).join('')+'</td></tr>'}
+          return '<div><b>'+s[1]+':</b> '+(v==='?'?'<span class="hid">🔒 se revela al kickoff</span>':v&&pool[v]?esc(pool[v].n)+' ('+esc(pool[v].t)+') · '+pts(live[v]||0)+' pts'+(lines[v]?' <span class="hid">· '+esc(lines[v])+'</span>':''):'<span class="hid">—</span>')+'</div>'}).join('')+'</td></tr>'}
         return '<tr class="fx-row'+(r.m===me?' fx-me':'')+'" data-fx-member="'+r.m+'"><td>'+(i+1)+'</td><td><b>'+r.m+'</b></td><td class="n">'+r.n+'/8</td><td class="n">'+pts(r.p)+'</td></tr>'+det
       }).join('')+'</tbody></table>';
   }
@@ -3547,7 +3582,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     });
   }
   function onAuth(u){
-    started=false; pool=null; mine={}; picks={}; stat={}; main.hidden=true; openSlot=null;
+    started=false; pool=null; mine={}; picks={}; stat={}; live={}; lines={}; liveDone={}; main.hidden=true; openSlot=null;
     uid=u?u.uid:null; me=null; role=null;
     if(!u){say('Entra con tu cuenta para jugar el fantasy.');loginBtn.hidden=false;return}
     loginBtn.hidden=true;
