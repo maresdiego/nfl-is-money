@@ -1,21 +1,29 @@
-REGLAS DE FIREBASE PARA EL FANTASY (versión 2: 1 QB, 1 RB, 2 WR, 1 TE, 1 K, 1 DEF · $50,000)
-=========================================================================================
+REGLAS DE FIREBASE PARA EL FANTASY (versión 3: FLEX, capitán y estrategia desde la Semana 14 · $50,000)
+=========================================================================================================
 Dónde pegarlas: Firebase Console → proyecto nfl-is-money-picks → Firestore Database → pestaña "Reglas".
-Pega el bloque de abajo DENTRO de "match /databases/{database}/documents { ... }", junto a las reglas que
-ya tienes (quiniela, picks, etc.). No borres las demás. Si ya habías pegado una versión anterior del
-fantasy, bórrala y deja solo esta. Luego presiona "Publicar".
+1. Borra el bloque del fantasy que ya tienes: desde la línea "// ---------- FANTASY (v2) ----------"
+   hasta la línea "// ---------- FIN FANTASY ----------" (las dos incluidas).
+2. En ese mismo lugar pega el bloque de abajo (desde "// ---------- FANTASY (v3) ----------" hasta
+   "// ---------- FIN FANTASY ----------"). Tiene que quedar DENTRO de "match /databases/{database}/documents { ... }".
+   No borres las demás reglas (quiniela, picks, etc.).
+3. Presiona "Publicar". Hazlo antes de que empiece la Semana 14: sin estas reglas, el fantasy de la Semana 14 no abre.
+   Funcionan también para la Semana 13, así que las puedes publicar desde hoy.
 
 Qué revisan:
 - Solo puedes guardar TU alineación, y solo si tu cuenta no es de "solo ver".
 - El jugador debe existir en los precios de la semana, con el precio y el kickoff correctos,
-  y debe ser de la posición correcta (no puedes poner un RB de QB).
+  y debe ser de la posición correcta (no puedes poner un RB de QB; el FLEX acepta RB, WR o TE).
 - No puedes guardar ni quitar a un jugador cuyo partido ya empezó.
-- Tus 7 posiciones se crean vacías la primera vez que abres el fantasy en la semana.
-- La suma de tus 7 jugadores no puede pasar del presupuesto ($50,000).
-- No puedes repetir al mismo jugador en WR1 y WR2.
-- Las alineaciones de los demás se ven hasta el kickoff de cada jugador.
+- Tus posiciones se crean vacías la primera vez que abres el fantasy en la semana
+  (7 hasta la Semana 13; 8 desde la Semana 14, con FLEX).
+- La suma de tus jugadores no puede pasar del presupuesto ($50,000). El capitán cuenta con su precio de capitán.
+- No puedes repetir al mismo jugador (WR1 y WR2; desde la Semana 14 tampoco entre RB, WR, TE y FLEX).
+- Capitán (desde la Semana 14): solo uno, y cuesta 20% más (redondeado a $100).
+- Estrategia (desde la Semana 14): Juego aéreo, Equilibrado o Juego terrestre. Solo puedes guardar la tuya,
+  y solo antes del primer partido de la semana. La de los demás se ve a partir de ese momento.
+- Las alineaciones de los demás se ven hasta el kickoff de cada jugador (con todo y quién es su capitán).
 
-    // ---------- FANTASY (v2) ----------
+    // ---------- FANTASY (v3) ----------
     function fxUser() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
@@ -25,47 +33,82 @@ Qué revisan:
     function fxPath(key, m, slot) {
       return /databases/$(database)/documents/fantasy_picks/$(key + '_' + m + '_' + slot);
     }
-    // Cada miembro tiene siempre sus 7 posiciones guardadas (vacías = jugador '' y precio 0).
-    // Así la regla lee los 7 precios sin preguntar si existen (Firebase deja leer máximo 10 documentos).
-    function fxSal(d, slot) {
-      return slot == d.slot ? d.s : get(fxPath(d.key, d.member, slot)).data.s;
+    // Formato 4 (desde la Semana 14 de 2026): sus claves terminan en _v4 y traen FLEX, capitán y estrategia.
+    // Las semanas anteriores (_v3) siguen con 7 posiciones.
+    function fxV4(key) { return key.matches('.*_v4$'); }
+    function fxSlots(key) {
+      return fxV4(key) ? ['QB', 'RB', 'WR1', 'WR2', 'TE', 'FLEX', 'K', 'DEF']
+                       : ['QB', 'RB', 'WR1', 'WR2', 'TE', 'K', 'DEF'];
     }
+    // Cada miembro tiene siempre todas sus posiciones guardadas (vacías = jugador '' y precio 0).
+    // Así la regla lee los precios sin preguntar si existen (Firebase deja leer máximo 10 documentos).
+    function fxOther(d, slot) { return get(fxPath(d.key, d.member, slot)).data; }
+    function fxSal(d, slot) { return slot == d.slot ? d.s : fxOther(d, slot).s; }
     function fxTotal(d) {
       return fxSal(d, 'QB') + fxSal(d, 'RB') + fxSal(d, 'WR1') + fxSal(d, 'WR2')
-           + fxSal(d, 'TE') + fxSal(d, 'K') + fxSal(d, 'DEF');
+           + fxSal(d, 'TE') + fxSal(d, 'K') + fxSal(d, 'DEF') + (fxV4(d.key) ? fxSal(d, 'FLEX') : 0);
     }
-    // No repetir el mismo WR en WR1 y WR2.
+    // No repetir jugador: en _v3 entre WR1 y WR2; en _v4 entre RB, WR1, WR2, TE y FLEX.
+    function fxNotIn(d, slot) { return slot == d.slot || fxOther(d, slot).pid != d.pid; }
     function fxNoDup(d) {
-      return !(d.slot in ['WR1', 'WR2'])
-        || get(fxPath(d.key, d.member, d.slot == 'WR1' ? 'WR2' : 'WR1')).data.pid != d.pid;
+      return fxV4(d.key)
+        ? (!(d.slot in ['RB', 'WR1', 'WR2', 'TE', 'FLEX'])
+           || (fxNotIn(d, 'RB') && fxNotIn(d, 'WR1') && fxNotIn(d, 'WR2') && fxNotIn(d, 'TE') && fxNotIn(d, 'FLEX')))
+        : (!(d.slot in ['WR1', 'WR2']) || fxNotIn(d, d.slot == 'WR1' ? 'WR2' : 'WR1'));
+    }
+    // La posición del jugador tiene que ir con la de la alineación (FLEX acepta RB, WR o TE).
+    function fxPosOk(d, pos) {
+      return d.slot == 'FLEX' ? pos in ['RB', 'WR', 'TE'] : pos == (d.slot in ['WR1', 'WR2'] ? 'WR' : d.slot);
+    }
+    // Capitán (solo _v4): cuesta 20% más, redondeado a $100, y solo puede haber uno.
+    function fxCap(d) { return d.get('c', false) == true; }
+    function fxPrice(d, pl) { return fxCap(d) ? pl.s + math.round(pl.s / 500.0) * 100 : pl.s; }
+    function fxNoCap(d, slot) { return slot == d.slot || fxOther(d, slot).get('c', false) == false; }
+    function fxOneCap(d) {
+      return !fxCap(d) || (fxNoCap(d, 'QB') && fxNoCap(d, 'RB') && fxNoCap(d, 'WR1') && fxNoCap(d, 'WR2')
+        && fxNoCap(d, 'TE') && fxNoCap(d, 'FLEX') && fxNoCap(d, 'K') && fxNoCap(d, 'DEF'));
     }
     function fxShape(id, d) {
-      return d.keys().hasOnly(['member', 'key', 'season', 'week', 'slot', 'pid', 's', 'k', 'updatedAt'])
+      return d.keys().hasOnly(['member', 'key', 'season', 'week', 'slot', 'pid', 's', 'k', 'c', 'updatedAt'])
+        && (fxV4(d.key) ? d.get('c', false) is bool : !('c' in d))
         && d.member == fxMember()
-        && d.slot in ['QB', 'RB', 'WR1', 'WR2', 'TE', 'K', 'DEF']
+        && d.slot in fxSlots(d.key)
         && id == d.key + '_' + d.member + '_' + d.slot;
     }
     function fxEmpty(id, d) {
-      return fxShape(id, d) && d.pid == '' && d.s == 0 && d.k.toMillis() == 0;
+      return fxShape(id, d) && d.pid == '' && d.s == 0 && d.k.toMillis() == 0 && !fxCap(d);
     }
     function fxValidPick(id, d) {
       let pl = fxPool(d.key).p[d.pid];
       return fxShape(id, d)
-        && pl.pos == (d.slot in ['WR1', 'WR2'] ? 'WR' : d.slot)
-        && pl.s == d.s
+        && fxPosOk(d, pl.pos)
+        && d.s == fxPrice(d, pl)
         && pl.k == d.k.toMillis()
         && request.time < d.k
         && fxNoDup(d)
+        && fxOneCap(d)
         && fxTotal(d) <= fxPool(d.key).cap;
+    }
+    // Estrategia de la semana (solo _v4): un documento {KEY}_{MIEMBRO}.
+    // k0 = primer partido de la semana (viene en los precios): hasta ahí se puede cambiar; después la ven todos.
+    function fxStratOk(id, d) {
+      return d.keys().hasOnly(['member', 'key', 'st', 'k0', 'updatedAt'])
+        && fxV4(d.key)
+        && d.member == fxMember()
+        && id == d.key + '_' + d.member
+        && d.st in ['aire', 'equilibrado', 'tierra']
+        && d.k0 == fxPool(d.key).k0
+        && request.time < d.k0;
     }
 
     // Precios de la semana: los calcula el primero que abre el fantasy y ya no se pueden cambiar.
     match /fantasy_pool/{id} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.cap == 50000;
+      allow create: if request.auth != null && request.resource.data.cap == 50000
+        && (!fxV4(id) || request.resource.data.k0 is timestamp);
     }
 
-    // Un documento por posición: {temporada}_{semana}_v3_{MIEMBRO}_{POS}.
+    // Un documento por posición: {temporada}_{semana}_{v3|v4}_{MIEMBRO}_{POS}.
     // Se crean vacías; después solo se cambian (no se borran). Un jugador se cierra al kickoff de su partido.
     match /fantasy_picks/{id} {
       allow read: if request.auth != null &&
@@ -74,6 +117,15 @@ Qué revisan:
       allow update: if fxCanPlay() && resource.data.member == fxMember()
         && (resource.data.pid == '' || request.time < resource.data.k)
         && (fxEmpty(id, request.resource.data) || fxValidPick(id, request.resource.data));
+      allow delete: if false;
+    }
+
+    // Estrategia de la semana de cada quien.
+    match /fantasy_strategy/{id} {
+      allow read: if request.auth != null &&
+        (resource == null || resource.data.member == fxMember() || request.time >= resource.data.k0);
+      allow create: if fxCanPlay() && fxStratOk(id, request.resource.data);
+      allow update: if fxCanPlay() && resource.data.member == fxMember() && fxStratOk(id, request.resource.data);
       allow delete: if false;
     }
 
