@@ -3741,14 +3741,20 @@ body:not([data-view="semana"]) .install-cta{display:none}
      Recepciones (Playdoit, LAC@TB, Semana 14 de 2026): en las casas el "Más de" de la línea de recepciones
      casi siempre va caro (-150 a -200): el jugador la pasa ~58% de las veces, no 50% (REC_P0). Con eso el
      error en recepciones bajó a menos de la mitad.
-     Línea principal de jugadores: -115 / -115 cuando está pareja, como Playdoit y DraftKings (MAINV). */
+     Línea principal de jugadores: -115 / -115 cuando está pareja, como Playdoit y DraftKings (MAINV).
+     Yardas de recepción (escalera de Tee Higgins en Playdoit, CIN@CLE): el número de recepciones dentro
+     del modelo de yardas varía menos (r=40), la escalera sale más cerrada: error 0.17 -> 0.09.
+     TD de pase (Playdoit GB@NO: Love 1.5 -180/+130, Rattler 1.5 +180/-250): la línea 1.5 no dice todo;
+     el promedio de TD sale de sus yardas de pase y de los puntos que se esperan de su equipo
+     (spread y total): TD = yardas × (puntos/22) / 146, sin alejarse mucho de la línea de DraftKings. */
   function lnG(z){var c=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lnG(1-z);z-=1;var x=0.99999999999980993;for(var i=0;i<8;i++)x+=c[i]/(z+i+1);var t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
   function gP(a,x){if(x<=0)return 0;if(x<a+1){var s=1/a,d=s,ap=a;for(var n=0;n<200;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-12)break}return s*Math.exp(-x+a*Math.log(x)-lnG(a))}
     var b=x+1-a,c=1e300,dd=1/b,h=dd;for(var i=1;i<200;i++){var an=-i*(i-a);b+=2;dd=an*dd+b;if(Math.abs(dd)<1e-300)dd=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;dd=1/dd;var del=dd*c;h*=del;if(Math.abs(del-1)<1e-12)break}return 1-Math.exp(-x+a*Math.log(x)-lnG(a))*h}
   function pois(l,n){ var p=Math.exp(-l),s=0; for(var i=0;i<n;i++){s+=p;p*=l/(i+1)} return 1-s }
-  function lamFor(line){ var lo=0.01,hi=40; for(var i=0;i<80;i++){var m=(lo+hi)/2; pois(m,Math.floor(line)+1)<0.5?lo=m:hi=m} return (lo+hi)/2 }
+  function lamAt(k,pr){ var lo=0.01,hi=40; for(var i=0;i<60;i++){var m=(lo+hi)/2; pois(m,k)<pr?lo=m:hi=m} return (lo+hi)/2 }
+  function lamFor(line){ return lamAt(Math.floor(line)+1,0.5) }
   function nbPMF(m,r,nmax){ var p=[],pr=r/(r+m),q=Math.pow(pr,r); for(var n=0;n<=nmax;n++){ p.push(q); q*=(n+r)/(n+1)*(1-pr) } return p }
-  var REC_P0=0.58;
+  var REC_P0=0.58, REC_R=12;
   /* Promedio de jugadas tal que P(pasar la línea)=p0 (0.5 si no se indica) */
   function cntMean(line,r,p0){ p0=p0||0.5; var lo=0.01,hi=80,need=Math.floor(line)+1; for(var i=0;i<50;i++){ var m=(lo+hi)/2,p=nbPMF(m,r,need),s=0; for(var n=0;n<need;n++) s+=p[n]; (1-s)<p0?lo=m:hi=m } return (lo+hi)/2 }
   function kFor(mu,lam,L,r){ var pr=r/(r+lam),lo=0.15,hi=12; for(var i=0;i<40;i++){ var k=(lo+hi)/2, s=1-gP(k,L*k/mu), pm=1-Math.pow(pr/(1-(1-pr)*(1-s)),r); pm>0.5?lo=k:hi=k } return (lo+hi)/2 }
@@ -3759,7 +3765,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return out }
   function survOf(pmf,h){ var S=new Float64Array(pmf.length+1),acc=0; for(var j=pmf.length-1;j>=0;j--){ acc+=pmf[j]; S[j]=acc }
     return function(y){ var x=y/h; if(x<-0.5) return 1; var j=Math.floor(x+0.5); if(j>=pmf.length) return 0; return S[j]-(x+0.5-j)*pmf[j] } }
-  var YD={rushYd:{k:0.75,per:4.4,h:2,r:12,lo:0.5,hi:1.5}, recYd:{k:1.8,per:11,h:2,r:12,lo:0.8,hi:3.5}, passYd:{k:1.4,per:11,h:5,r:80,lo:0.8,hi:3}};
+  var YD={rushYd:{k:0.75,per:4.4,h:2,r:12,lo:0.5,hi:1.5}, recYd:{k:1.8,per:11,h:2,r:40,lo:0.8,hi:3.5}, passYd:{k:1.4,per:11,h:5,r:80,lo:0.8,hi:3}};
   function yardDist(st,line,cntLine,longest){
     var D=YD[st], r=D.r, real=cntLine>0; if(!real) cntLine=Math.max(0.5,Math.round(line/D.per)-0.5);
     var lam=cntMean(cntLine,r,(real&&st==='recYd')?REC_P0:0.5), cnt=nbPMF(lam,r,Math.ceil(lam+6*Math.sqrt(lam+lam*lam/r)+3));
@@ -3771,10 +3777,18 @@ body:not([data-view="semana"]) .install-cta{display:none}
       if(Math.abs(sc-1)<0.003) break; mu*=sc }
     return function(T){ return S((T-0.5)/sc) } }
   var MEMO={};
+  /* Puntos que se esperan del equipo del jugador (total y spread de DraftKings) */
+  function teamPts(p){ if(p.pts>0) return p.pts; var g=(typeof S!=='undefined'&&p.g)?S.byId[p.g]:null, o=g&&g.odds; if(!o||!o.tot||!o.sp) return 0;
+    var side=p.tm===g.home.ab?'home':p.tm===g.away.ab?'away':''; if(!side||!o.sp[side]) return 0;
+    var t=o.tot.line, sp=o.sp[side].line; return (isFinite(t)&&isFinite(sp))?t/2-sp/2:0 }
+  var TD_YDS=146;
+  function tdLam(p,line){ var y=p.s.passYd&&p.s.passYd.l, pts=teamPts(p), key='td|'+line+'|'+y+'|'+pts; if(MEMO[key]) return MEMO[key];
+    var k=Math.floor(line)+1, lam=y>0?y*((pts>0?pts:22)/22)/TD_YDS:lamFor(line);
+    lam=Math.min(lamAt(k,0.7),Math.max(lamAt(k,0.3),lam)); return MEMO[key]=lam }
   /* Probabilidad de que el jugador llegue a T o más (T yardas, recepciones o TD) */
   function pAt(p,st,T){ var s=p.s[st], x=p.x||{}, line=s.l, c, L, key;
-    if(st==='passTd') return pois(lamFor(line),T);
-    if(st==='rec'){ key='rec|'+line; var m=MEMO[key]||(MEMO[key]=cntMean(line,YD.recYd.r,REC_P0)), pm=nbPMF(m,YD.recYd.r,T), acc=0; for(var n=0;n<T;n++) acc+=pm[n]; return 1-acc }
+    if(st==='passTd') return pois(tdLam(p,line),T);
+    if(st==='rec'){ key='rec|'+line; var m=MEMO[key]||(MEMO[key]=cntMean(line,REC_R,REC_P0)), pm=nbPMF(m,REC_R,T), acc=0; for(var n=0;n<T;n++) acc+=pm[n]; return 1-acc }
     c=st==='passYd'?x.cmp:st==='rushYd'?x.car:(p.s.rec&&p.s.rec.l); L=st==='passYd'?x.lpass:st==='rushYd'?x.lrush:x.lrec;
     key=st+'|'+line+'|'+c+'|'+L; return (MEMO[key]||(MEMO[key]=yardDist(st,line,c,L)))(T) }
   var VIG=0.07;
@@ -3843,11 +3857,12 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return getJSON(SB+'teams/'+t.id+'/roster').then(function(d){ var a={};
       (d.athletes||[]).forEach(function(gp){ (gp.items||[]).forEach(function(x){ a[x.id]=[x.displayName||x.fullName||'', (x.position&&x.position.abbreviation)||''] }) });
       lsSet(k,{at:Date.now(),a:a}); return a }, function(){ return c?c.a:{} }) }
+  function tagG(gid,o){ if(o&&o.P) Object.keys(o.P).forEach(function(id){ o.P[id].g=gid }); return o }
   function loadProps(gid,force){
     if(S.pl[gid]) return S.pl[gid];
     var g=S.byId[gid]; if(!g) return Promise.resolve();
     var k='bk_p2_'+gid, c=lsGet(k);
-    if(c&&!S.props[gid]) S.props[gid]=c;
+    if(c&&!S.props[gid]) S.props[gid]=tagG(gid,c);
     if(!force&&c&&Date.now()-c.at<PROPS_MS){ S.pst[gid]='ok'; return Promise.resolve() }
     S.pst[gid]='loading';
     var url=CORE+'events/'+gid+'/competitions/'+gid+'/odds/100/propBets?lang=en&region=us&limit=1000&page=';
@@ -3872,7 +3887,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
               var tm=a.team&&/teams\/(\d+)/.exec(a.team.$ref||''), t=tm&&(tm[1]===g.away.id?g.away:tm[1]===g.home.id?g.home:null);
               if(t&&a.displayName){ P[id].n=a.displayName; P[id].pos=(a.position&&a.position.abbreviation)||''; P[id].tm=t.ab } },function(){}) }))
             .then(function(){ Object.keys(P).forEach(function(id){ if(!P[id].n) delete P[id] }); return P }) }) })
-      .then(function(P){ var o={at:Date.now(),P:P}; S.props[gid]=o; lsSet(k,o); S.pst[gid]='ok' },
+      .then(function(P){ var o={at:Date.now(),P:P}; S.props[gid]=tagG(gid,o); lsSet(k,o); S.pst[gid]='ok' },
         function(){ S.pst[gid]=S.props[gid]?'ok':'err' })
       .then(function(){ delete S.pl[gid]; reconcile(); render() });
     S.pl[gid]=p; return p }
