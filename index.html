@@ -785,6 +785,7 @@ body[data-view="h2h"] .hero,body[data-view="h2h"] .ticker,body[data-view="h2h"] 
 body[data-view="fantasy"] .hero,body[data-view="fantasy"] .ticker,body[data-view="fantasy"] .week-panel,body[data-view="fantasy"] #podiumSection,body[data-view="fantasy"] #preview10,body[data-view="fantasy"] #preview11,body[data-view="fantasy"] #preview12{display:none!important}
 #viewFantasy[hidden],#viewFantasy [hidden]{display:none!important}
 #viewFantasy:not([hidden]){animation:mpFadeUp .4s ease both}
+#viewFantasy{padding-bottom:84px}
 .fx-head{background:var(--navy);color:var(--white);padding:16px 18px;border-left:6px solid var(--red);border-radius:12px;margin-bottom:12px}
 .fx-head-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .fx-tag,.fx-upd{font-family:"JetBrains Mono",monospace;font-size:var(--fs-xs);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--on-dark-accent,#9fc3ff)}
@@ -2002,17 +2003,19 @@ body:not([data-view="semana"]) .install-cta{display:none}
 <div class="fx-head">
   <div class="fx-head-top"><span class="fx-tag" id="fxWeekTag">Fantasy · Semana en curso</span><span class="fx-upd" id="fxUpd"></span></div>
   <h2 class="fx-title">FANTASY</h2>
-  <p class="fx-sub">Arma tu alineación con <b>$50,000</b> de presupuesto. Precios y puntos salen solos de Sleeper.</p>
+  <p class="fx-sub">Arma tu alineación con <b id="fxCap">$60,000</b> de presupuesto. Precios y puntos salen solos de Sleeper.</p>
 </div>
 <details class="fx-rules">
   <summary>¿Cómo se juega?</summary>
   <ul>
-    <li>Cada semana eliges 8 jugadores: <b>1 QB, 2 RB, 3 WR, 1 TE y 1 FLEX</b> (el FLEX puede ser RB, WR o TE).</li>
-    <li>Cada jugador tiene un precio según los puntos que Sleeper le proyecta para la semana (los lesionados fuera no aparecen). Tu alineación no puede pasar de <b>$50,000</b>.</li>
+    <li>Cada semana eliges: <b id="fxFormat">1 QB, 2 RB, 3 WR, 1 TE, 1 FLEX, 1 pateador (K) y 1 defensa (DEF)</b>. El FLEX puede ser RB, WR o TE.</li>
+    <li>Cada jugador tiene un precio según los puntos que Sleeper le proyecta para la semana (los lesionados fuera no aparecen). Tu alineación no puede pasar del presupuesto de arriba.</li>
     <li>Varios pueden elegir al mismo jugador.</li>
     <li>Cada jugador se cierra cuando empieza su partido: ya no lo puedes quitar, y no puedes meter a alguien cuyo partido ya empezó.</li>
     <li>Las alineaciones de los demás se revelan jugador por jugador, al kickoff de cada partido.</li>
     <li><b>Puntos (PPR):</b> 1 por recepción · 1 por cada 10 yardas corridas o recibidas · 1 por cada 25 yardas de pase · 6 por TD corrido o recibido · 4 por TD de pase · −2 por intercepción · −2 por balón suelto perdido · 2 por conversión de 2 puntos · 6 por TD de regreso de patada.</li>
+    <li><b>Pateador:</b> 3 por gol de campo de menos de 40 yardas · 4 de 40 a 49 · 5 de 50 o más · 1 por punto extra · −1 por cada patada fallada.</li>
+    <li><b>Defensa:</b> 1 por captura · 2 por intercepción · 2 por balón recuperado · 6 por TD · 2 por safety · 2 por patada bloqueada · y por puntos permitidos: 0 → 10 · 1-6 → 7 · 7-13 → 4 · 14-20 → 1 · 21-27 → 0 · 28-34 → −1 · 35 o más → −4.</li>
     <li>Gana quien haga más puntos en la semana; la tabla general suma todas las semanas. Solo es para presumir.</li>
   </ul>
 </details>
@@ -3271,8 +3274,12 @@ body:not([data-view="semana"]) .install-cta{display:none}
   var $=function(id){return document.getElementById(id)};
   var root=$('viewFantasy'); if(!root) return;
   var MEMBERS=["MARES","PALA","BER","DVD","EMI","MONROY","BUJA","CORREA"];
-  var SLOTS=[['QB','QB',['QB']],['RB1','RB',['RB']],['RB2','RB',['RB']],['WR1','WR',['WR']],['WR2','WR',['WR']],['WR3','WR',['WR']],['TE','TE',['TE']],['FLEX','FLEX',['RB','WR','TE']]];
-  var CAP=50000, API='https://site.api.espn.com/apis/site/v2/sports/football/nfl/', SLP='https://api.sleeper.com/', SLP1='https://api.sleeper.app/v1/';
+  var SLOTS_BASE=[['QB','QB',['QB']],['RB1','RB',['RB']],['RB2','RB',['RB']],['WR1','WR',['WR']],['WR2','WR',['WR']],['WR3','WR',['WR']],['TE','TE',['TE']],['FLEX','FLEX',['RB','WR','TE']]];
+  var SLOTS_KD=SLOTS_BASE.concat([['K','K',['K']],['DEF','DEF',['DEF']]]), SLOTS=SLOTS_KD;
+  /* Con pateador y defensa: 10 posiciones y $60,000. Las semanas que se armaron antes (sin K/DEF) siguen con 8 y $50,000. */
+  function setFormat(p){var kd=Object.keys(p||{}).some(function(id){var x=p[id].pos;return x==='K'||x==='DEF'});
+    SLOTS=kd?SLOTS_KD:SLOTS_BASE; CAP=kd?60000:50000; var c=$('fxCap'); c&&(c.textContent=money(CAP)); var f=$('fxFormat'); f&&(f.textContent=kd?'1 QB, 2 RB, 3 WR, 1 TE, 1 FLEX, 1 pateador (K) y 1 defensa (DEF)':'1 QB, 2 RB, 3 WR, 1 TE y 1 FLEX')}
+  var CAP=60000, API='https://site.api.espn.com/apis/site/v2/sports/football/nfl/', SLP='https://api.sleeper.com/', SLP1='https://api.sleeper.app/v1/';
   var INJ={'Out':'FUERA','Questionable':'DUDA','Doubtful':'DUDOSO','Injured Reserve':'IR','Suspension':'SUSP.'};
   var db=null, me=null, role=null, uid=null, started=false;
   var W=null, KEY='', pool=null, src='espn', lines={}, mine={}, picks={}, stat={}, live={}, liveDone={}, results=[];
@@ -3319,10 +3326,20 @@ body:not([data-view="semana"]) .install-cta{display:none}
   }
 
   /* ---------- Sleeper: proyecciones y estadísticas ---------- */
+  function slKPts(x){x=x||{};var g=function(k){return +x[k]||0};
+    var miss=x.fgmiss!=null?g('fgmiss'):Object.keys(x).reduce(function(a,k){return /^fgmiss_\d/.test(k)?a+g(k):a},0);
+    return 3*(g('fgm_0_19')+g('fgm_20_29')+g('fgm_30_39'))+4*g('fgm_40_49')+5*g('fgm_50p')+g('xpm')-miss-g('xpmiss')}
+  function slDefPts(x){x=x||{};var g=function(k){return +x[k]||0}, pa=g('pts_allow');
+    var tier=pa<=0?10:pa<=6?7:pa<=13?4:pa<=20?1:pa<=27?0:pa<=34?-1:-4;
+    return g('sack')+2*g('int')+2*g('fum_rec')+6*(g('def_td')+g('def_st_td'))+2*g('safe')+2*g('blk_kick')+tier}
+  function slPtsFor(pos,x){return pos==='K'?slKPts(x):pos==='DEF'?slDefPts(x):slPts(x)}
   function slPts(x){x=x||{};var g=function(k){return +x[k]||0};
     return g('pass_yd')*0.04+g('pass_td')*4-g('pass_int')*2+g('rush_yd')*0.1+g('rush_td')*6+g('rec')+g('rec_yd')*0.1+g('rec_td')*6
       -g('fum_lost')*2+2*(g('pass_2pt')+g('rush_2pt')+g('rec_2pt'))+6*(g('kr_td')+g('pr_td'))}
-  function slLine(x){x=x||{};var g=function(k){return Math.round(+x[k]||0)},out=[];
+  function slLine(x,pos){x=x||{};var g=function(k){return Math.round(+x[k]||0)},out=[];
+    if(pos==='K'){if(g('fga'))out.push(g('fgm')+'/'+g('fga')+' goles de campo'+(g('fgm_lng')?' (largo '+g('fgm_lng')+')':''));if(g('xpa'))out.push(g('xpm')+'/'+g('xpa')+' puntos extra');return out.join(' · ')}
+    if(pos==='DEF'){out.push(g('pts_allow')+' pts permitidos');if(g('sack'))out.push(g('sack')+' capturas');if(g('int'))out.push(g('int')+' INT');if(g('fum_rec'))out.push(g('fum_rec')+' balones recuperados');
+      if(g('def_td')+g('def_st_td'))out.push(g('def_td')+g('def_st_td')+' TD');if(g('safe'))out.push(g('safe')+' safety');if(g('blk_kick'))out.push(g('blk_kick')+' patadas bloqueadas');return out.join(' · ')}
     if(g('pass_att'))out.push(g('pass_cmp')+'/'+g('pass_att')+', '+g('pass_yd')+' yds pase'+(g('pass_td')?', '+g('pass_td')+' TD':'')+(g('pass_int')?', '+g('pass_int')+' INT':''));
     if(g('rush_att'))out.push(g('rush_att')+' acarreos, '+g('rush_yd')+' yds'+(g('rush_td')?', '+g('rush_td')+' TD':''));
     if(g('rec')||g('rec_tgt'))out.push(g('rec')+' rec, '+g('rec_yd')+' yds'+(g('rec_td')?', '+g('rec_td')+' TD':''));
@@ -3331,21 +3348,23 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return out.join(' · ')}
   function slSalary(pos,proj){
     var b={QB:[4000,190],RB:[3000,260],WR:[3000,260],TE:[2500,280]}[pos]||[3000,260];
+    if(pos==='K'||pos==='DEF') return Math.max(2500,Math.min(6000,Math.round((2000+300*proj)/100)*100));
     return Math.max(3000,Math.min(10000,Math.round((b[0]+b[1]*proj)/100)*100))}
   function buildPoolSleeper(){
     say('Preparando los precios de la semana con las proyecciones de Sleeper…');
     var kick={}; W.events.forEach(function(g){kick[g.home.abbr]=[g,g.away.abbr,0];kick[g.away.abbr]=[g,g.home.abbr,1]});
-    return getJ(SLP+'projections/nfl/'+W.season+'/'+W.week+'?season_type=regular&position%5B%5D=QB&position%5B%5D=RB&position%5B%5D=WR&position%5B%5D=TE').then(function(rows){
+    return getJ(SLP+'projections/nfl/'+W.season+'/'+W.week+'?season_type=regular&position%5B%5D=QB&position%5B%5D=RB&position%5B%5D=WR&position%5B%5D=TE&position%5B%5D=K&position%5B%5D=DEF').then(function(rows){
       var p={};
       (rows||[]).forEach(function(r){
-        var pl=r.player||{}, pos=pl.position, t=ab(r.team||pl.team), k=kick[t], proj=slPts(r.stats);
-        if(['QB','RB','WR','TE'].indexOf(pos)<0||!k||proj<2) return;
+        var pl=r.player||{}, pos=pl.position, t=ab(r.team||pl.team), k=kick[t], proj=slPtsFor(pos,r.stats);
+        if(['QB','RB','WR','TE','K','DEF'].indexOf(pos)<0||!k||proj<2) return;
         if(/^(Out|IR|PUP|Sus|NA|DNR)/i.test(pl.injury_status||'')) return;
-        var x={n:((pl.first_name||'')+' '+(pl.last_name||'')).trim(),t:t,o:k[1],at:k[2],pos:pos,a:Math.round(proj*10)/10,s:slSalary(pos,proj),k:k[0].k,g:k[0].id};
+        var x={n:pos==='DEF'?'Defensa '+(pl.last_name||t):((pl.first_name||'')+' '+(pl.last_name||'')).trim(),t:t,o:k[1],at:k[2],pos:pos,a:Math.round(proj*10)/10,s:slSalary(pos,proj),k:k[0].k,g:k[0].id};
         if(pl.injury_status) x.i=String(pl.injury_status);
         p[String(r.player_id)]=x;
       });
       if(Object.keys(p).length<40) throw new Error('pocas proyecciones');
+      setFormat(p);
       src='sleeper'; return p;
     })
   }
@@ -3381,6 +3400,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return ref.get().then(function(d){
       if(d.exists){src=d.data().src||'espn';return d.data().p}
       return buildPoolSleeper().catch(function(){src='espn';return buildPool()}).then(function(p){
+        setFormat(p);
         if(!Object.keys(p).length) throw new Error('vacio');
         return ref.set({season:W.season,week:W.week,cap:CAP,src:src,by:me,createdAt:firebase.firestore.FieldValue.serverTimestamp(),p:p})
           .then(function(){return p},function(){return ref.get().then(function(d2){if(d2.exists){src=d2.data().src||'espn';return d2.data().p}return p},function(){return p})});
@@ -3426,7 +3446,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
         k:firebase.firestore.Timestamp.fromMillis(pool[pid].k),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}):ref.delete();
     op.then(function(){
       say(pid?'Guardado: '+pool[pid].n+' en '+slotLabel(slot)+'.':'Quitaste al jugador de '+slotLabel(slot)+'.');
-      return db.collection('fantasy_status').doc(KEY+'_'+me).set({member:me,key:KEY,n:Object.keys(mine).length,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(loadStatus,function(){})
+      return db.collection('fantasy_status').doc(KEY+'_'+me).set({member:me,key:KEY,n:SLOTS.filter(function(x){return mine[x[0]]}).length,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(loadStatus,function(){})
     },function(e){
       if(prev) mine[slot]=prev; else delete mine[slot];
       say(denied(e)?'No se pudo guardar. Revisa que el partido no haya empezado. Si sigue fallando: '+RULES_MSG:'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',true);
@@ -3437,7 +3457,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   /* ---------- Puntos en vivo ---------- */
   function refreshLive(){
     if(src==='sleeper') return getJ(SLP1+'stats/nfl/regular/'+W.season+'/'+W.week).then(function(st){
-      st=st||{}; Object.keys(pool).forEach(function(id){var x=st[id]; if(x){live[id]=slPts(x);lines[id]=slLine(x)}})
+      st=st||{}; Object.keys(pool).forEach(function(id){var x=st[id]; if(x){var ps=pool[id].pos;live[id]=slPtsFor(ps,x);lines[id]=slLine(x,ps)}})
     },function(){});
     var evs=W.events.filter(function(g){return g.state!=='pre'&&!liveDone[g.id]});
     return pmap(evs,6,function(g){return getJ(API+'summary?event='+g.id).then(function(s){
@@ -3475,10 +3495,10 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return '<div class="fx-name">'+lg+esc(p.n)+inj+'</div><div class="fx-meta">'+esc(p.pos)+' · '+esc(p.t)+(p.at?' @ ':' vs ')+esc(p.o)+' · '+esc(when(p.k))+' · '+money(p.s)+(showPts?'':(src==='sleeper'?' · proy. ':' · prom. ')+pts(p.a)+' pts')+'</div>'+(showPts&&lines[pid]?'<div class="fx-meta fx-line">'+esc(lines[pid])+'</div>':'')
   }
   function renderMine(){
-    var now=Date.now(), used=spent(mine), left=CAP-used, n=Object.keys(mine).length;
+    var now=Date.now(), used=spent(mine), left=CAP-used, n=SLOTS.filter(function(x){return mine[x[0]]}).length;
     $('fxBudget').innerHTML='<div class="fx-budget-row"><span>Gastado '+money(used)+' de '+money(CAP)+'</span><span class="'+(left<0?'over':'left')+'">Te quedan '+money(left)+'</span></div>'+
       '<div class="fx-bar"><i style="width:'+Math.min(100,used/CAP*100)+'%"></i></div>'+
-      '<div class="fx-total">'+n+' de 8 jugadores · <b>'+pts(lineupPts(mine))+' pts</b> esta semana'+(n<8?' · <span style="color:var(--red)">te faltan '+(8-n)+'</span>':'')+'</div>';
+      '<div class="fx-total">'+n+' de '+SLOTS.length+' jugadores · <b>'+pts(lineupPts(mine))+' pts</b> esta semana'+(n<SLOTS.length?' · <span style="color:var(--red)">te faltan '+(SLOTS.length-n)+'</span>':'')+'</div>';
     var role_ok=role!=='viewer';
     $('fxSlots').innerHTML=SLOTS.map(function(s){
       var pid=mine[s[0]], p=pid&&pool[pid], locked=p&&p.k<=now;
@@ -3516,7 +3536,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
         var det='';
         if(expanded===r.m){var lu=picks[r.m]||{};det='<tr class="fx-detail"><td colspan="4">'+SLOTS.map(function(s){var v=lu[s[0]];
           return '<div><b>'+s[1]+':</b> '+(v==='?'?'<span class="hid">🔒 se revela al kickoff</span>':v&&pool[v]?esc(pool[v].n)+' ('+esc(pool[v].t)+') · '+pts(live[v]||0)+' pts'+(lines[v]?' <span class="hid">· '+esc(lines[v])+'</span>':''):'<span class="hid">—</span>')+'</div>'}).join('')+'</td></tr>'}
-        return '<tr class="fx-row'+(r.m===me?' fx-me':'')+'" data-fx-member="'+r.m+'"><td>'+(i+1)+'</td><td><b>'+r.m+'</b></td><td class="n">'+r.n+'/8</td><td class="n">'+pts(r.p)+'</td></tr>'+det
+        return '<tr class="fx-row'+(r.m===me?' fx-me':'')+'" data-fx-member="'+r.m+'"><td>'+(i+1)+'</td><td><b>'+r.m+'</b></td><td class="n">'+r.n+'/'+SLOTS.length+'</td><td class="n">'+pts(r.p)+'</td></tr>'+det
       }).join('')+'</tbody></table>';
   }
   function renderSeason(){
@@ -3571,7 +3591,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       KEY=W.season+'_'+W.week; $('fxWeekTag').textContent='Fantasy · Semana '+W.week;
       return loadPool();
     }).then(function(p){
-      pool=p; return Promise.all([loadMine(),loadStatus(),loadResults(),refreshLive()]);
+      pool=p; setFormat(p); return Promise.all([loadMine(),loadStatus(),loadResults(),refreshLive()]);
     }).then(function(){
       say(role==='viewer'?'Tu cuenta es solo para ver: no puedes armar alineación.':''); main.hidden=false; render();
       loadOthers(false).then(render);
