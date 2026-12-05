@@ -1,4 +1,5 @@
-const CACHE = 'nfl-is-money-v2';
+const CACHE = 'nfl-is-money-v3';
+// Las fotos de img/ llevan un nombre único por contenido: nunca cambian, se guardan en el teléfono la primera vez.
 const SHELL = ['/nfl-is-money/', '/nfl-is-money/index.html', '/nfl-is-money/pick/index.html', '/nfl-is-money/manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
