@@ -831,6 +831,29 @@ body[data-view="fantasy"] .hero,body[data-view="fantasy"] .ticker,body[data-view
 .fx-plist{display:grid;gap:6px;max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .fx-prow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;width:100%}
 .fx-prow:disabled{opacity:.45;cursor:default}
+.fx-prow{cursor:default;padding:6px 8px;align-items:stretch}
+.fx-info{flex:1;min-width:0;display:block;border:0;background:transparent;padding:4px 2px;text-align:left;font-family:inherit;color:inherit;cursor:pointer;border-radius:8px}
+.fx-info:hover .fx-name,.fx-info:focus-visible .fx-name{text-decoration:underline}
+.fx-info .fx-name::after{content:"ⓘ";font-size:13px;color:var(--muted);margin-left:2px}
+.fx-buy{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;flex:0 0 auto}
+.fx-add{min-height:38px;padding:0 14px}
+.fx-link{border:0;background:transparent;padding:0;font:inherit;color:var(--navy);font-weight:700;text-decoration:underline;cursor:pointer}
+body.fx-noscroll{overflow:hidden}
+.fx-sheet{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center}
+.fx-sheet[hidden]{display:none}
+.fx-sheet-bg{position:absolute;inset:0;background:rgba(11,13,16,.55)}
+.fx-sheet-box{position:relative;background:var(--surface,#fff);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+@media(min-width:640px){.fx-sheet{align-items:center}.fx-sheet-box{border-radius:18px}}
+.fx-sheet-x{position:absolute;top:8px;right:8px}
+.fx-sh-head{display:flex;gap:10px;align-items:flex-start;padding-right:40px}
+.fx-sh-add{width:100%;margin-top:12px;min-height:46px;font-size:16px}
+.fx-sh-t{font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;color:var(--navy);margin:16px 0 8px}
+.fx-sh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.fx-sh-grid div{background:var(--surface2);border-radius:10px;padding:8px;text-align:center}
+.fx-sh-grid b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--navy)}
+.fx-sh-grid span{font-size:12px;color:var(--muted)}
+.fx-sh-table td{vertical-align:top}
+.fx-sh-table tr.fx-best td{background:rgba(19,117,71,.08)}
 .fx-sal{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px;color:var(--navy);white-space:nowrap}
 .fx-note{font-size:14.5px;color:var(--muted);margin:0 0 10px;line-height:1.45}
 .fx-table{width:100%;border-collapse:collapse;font-size:15.5px;background:var(--surface);border-radius:12px;overflow:hidden}
@@ -2009,6 +2032,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   <summary>¿Cómo se juega?</summary>
   <ul>
     <li>Cada semana eliges 7: <b>1 QB, 1 RB, 2 WR, 1 TE, 1 pateador (K) y 1 defensa (DEF)</b>.</li>
+    <li><b>Toca el nombre</b> de cualquier jugador para ver sus estadísticas de la temporada y partido por partido. Para elegirlo usa el botón <b>Agregar</b>.</li>
     <li>Tienes <b>$50,000</b> para tu alineación y no te puedes pasar: la base de datos rechaza cualquier alineación que cueste más.</li>
     <li><b>Precios:</b> salen de lo que Sleeper proyecta para cada jugador en la semana, comparado con el titular promedio de su posición. El primero que abre el fantasy en la semana los calcula y quedan fijos para todos. Una alineación con las estrellas de cada posición cuesta como $80,000, así que tienes que combinar estrellas con jugadores baratos.</li>
     <li>Los lesionados que Sleeper marca fuera o en IR no aparecen; los que están en duda salen con la etiqueta DUDA.</li>
@@ -3467,6 +3491,59 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return db.collection('fantasy_results').where('season','==',W.season).get().then(function(s){results=[];s.forEach(function(d){results.push(d.data())})},function(){results=[]})
   }
 
+  /* ---------- Ficha de estadísticas del jugador (Sleeper) ---------- */
+  var INFO={}, sheet=null, infoId=null;
+  function sumStats(list){var t={};list.forEach(function(x){Object.keys(x||{}).forEach(function(k){if(typeof x[k]==='number'&&!/rank|pct|ypa|ypc|ypr|ypt|rtg|lng|adp/.test(k))t[k]=(t[k]||0)+x[k]})});
+    if(t.fgm_lng==null){var l=0;list.forEach(function(x){if(x&&x.fgm_lng>l)l=x.fgm_lng});if(l)t.fgm_lng=l} return t}
+  function loadInfo(id){
+    if(INFO[id]) return INFO[id];
+    var q='?season_type=regular&season='+W.season+'&grouping=week';
+    return INFO[id]=Promise.all([getJ(SLC+'stats/nfl/player/'+encodeURIComponent(id)+q),getJ(SLC+'projections/nfl/player/'+encodeURIComponent(id)+q).catch(function(){return {}})])
+      .then(function(r){return {st:r[0]||{},pj:r[1]||{}}},function(e){delete INFO[id];throw e});
+  }
+  function closeInfo(){if(sheet){sheet.hidden=true;document.body.classList.remove('fx-noscroll')}infoId=null}
+  function showInfo(id){
+    var p=pool[id]; if(!p) return; infoId=id;
+    if(!sheet){sheet=document.createElement('div');sheet.className='fx-sheet';sheet.id='fxSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');
+      sheet.innerHTML='<div class="fx-sheet-bg" data-fx-close></div><div class="fx-sheet-box"><button type="button" class="fx-x fx-sheet-x" data-fx-close aria-label="Cerrar">✕</button><div id="fxSheetBody"></div></div>';
+      document.body.appendChild(sheet);
+      sheet.addEventListener('click',function(e){var t=e.target;
+        if(t.closest('[data-fx-close]')){closeInfo();return}
+        var a=t.closest('[data-fx-pick]'); if(a&&!a.disabled){var pid=a.getAttribute('data-fx-pick');closeInfo();setSlot(openSlot,pid)}});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&infoId)closeInfo()});
+    }
+    sheet.hidden=false; document.body.classList.add('fx-noscroll');
+    var why=openSlot?whyNot(id):null;
+    var head='<div class="fx-sh-head"><span class="fx-pos">'+esc(p.pos)+'</span><div class="fx-who">'+playerLine(id)+'</div></div>'+
+      (why===null?'':why?'<p class="fx-meta" style="color:var(--red);margin:8px 0 0">No lo puedes agregar: '+esc(why)+'</p>':'<button type="button" class="fx-btn main fx-sh-add" data-fx-pick="'+id+'">Agregar a '+esc(slotLabel(openSlot))+' por '+money(p.s)+'</button>');
+    var body=$('fxSheetBody'); body.innerHTML=head+'<p class="fx-note" style="margin-top:12px">Cargando estadísticas de Sleeper…</p>';
+    loadInfo(id).then(function(d){
+      if(infoId!==id) return;
+      var weeks=Object.keys(d.st).map(Number).filter(function(w){var x=d.st[w];return x&&x.stats&&(x.stats.gp||x.stats.gms_active)&&(w<W.week||p.k<=Date.now())}).sort(function(a,b){return a-b});
+      var games=weeks.filter(function(w){return d.st[w].stats.gp});
+      var season=sumStats(games.map(function(w){return d.st[w].stats})), tot=0;
+      var rows=games.map(function(w){var x=d.st[w], v=ptsFor(p.pos,x.stats);tot+=v;return {w:w,o:(x.is_away_team?'@ ':'vs ')+ab(x.opponent||''),v:v,l:statLine(x.stats,p.pos)}});
+      var avg=games.length?tot/games.length:0, best=rows.reduce(function(m,r){return r.v>m?r.v:m},-99);
+      var pj=d.pj[W.week]&&d.pj[W.week].stats, h='';
+      h+='<h4 class="fx-sh-t">Semana '+W.week+'</h4><div class="fx-sh-grid">'+
+        '<div><b>'+pts(p.a)+'</b><span>pts proyectados</span></div>'+
+        (p.k<=Date.now()?'<div><b>'+pts(live[id]||0)+'</b><span>pts en vivo</span></div>':'<div><b>'+esc(when(p.k))+'</b><span>kickoff</span></div>')+
+        '<div><b>'+money(p.s)+'</b><span>precio</span></div></div>';
+      if(pj){var pl=statLine(pj,p.pos); if(pl) h+='<p class="fx-meta">Proyección de Sleeper: '+esc(pl)+'</p>'}
+      if(lines[id]) h+='<p class="fx-meta fx-line">Hoy: '+esc(lines[id])+'</p>';
+      h+='<h4 class="fx-sh-t">Temporada '+W.season+'</h4>';
+      if(!games.length) h+='<p class="fx-note">Todavía no tiene partidos jugados esta temporada.</p>';
+      else{
+        h+='<div class="fx-sh-grid"><div><b>'+games.length+'</b><span>partidos</span></div><div><b>'+pts(avg)+'</b><span>pts por partido</span></div><div><b>'+pts(tot)+'</b><span>pts en total</span></div></div>';
+        var sl=statLine(season,p.pos); if(sl) h+='<p class="fx-meta">Total: '+esc(sl)+'</p>';
+        h+='<h4 class="fx-sh-t">Partido por partido</h4><table class="fx-table fx-sh-table"><thead><tr><th>Sem</th><th>Rival</th><th class="n">Pts</th></tr></thead><tbody>'+
+          rows.slice().reverse().map(function(r){return '<tr'+(r.v===best?' class="fx-best"':'')+'><td>'+r.w+'</td><td>'+esc(r.o)+'<div class="fx-meta">'+esc(r.l||'—')+'</div></td><td class="n">'+pts(r.v)+'</td></tr>'}).join('')+'</tbody></table>';
+      }
+      h+='<p class="fx-note" style="margin-top:10px">Puntos calculados con las reglas de este fantasy, con estadísticas de Sleeper.</p>';
+      body.innerHTML=head+h;
+    },function(){if(infoId===id) body.innerHTML=head+'<p class="fx-msg err" style="margin-top:12px">'+SLEEPER_MSG+'</p>'});
+  }
+
   /* ---------- Pantalla ---------- */
   function playerLine(pid,showPts){
     var p=pool[pid]; if(!p) return '<span class="fx-meta">Jugador no disponible</span>';
@@ -3486,10 +3563,19 @@ body:not([data-view="semana"]) .install-cta{display:none}
       var pid=mine[s[0]], p=pid&&pool[pid], locked=p&&p.k<=now;
       var btn=!canPlay?'':locked?'<span class="fx-meta">🔒 Cerrado</span>':
         (p?'<button type="button" class="fx-btn" data-fx-open="'+s[0]+'">Cambiar</button>':'<button type="button" class="fx-btn main" data-fx-open="'+s[0]+'">Elegir</button>');
-      return '<div class="fx-slot'+(p?'':' empty')+(locked?' locked':'')+'"><span class="fx-pos">'+s[1]+'</span><div class="fx-who">'+
-        (p?playerLine(pid,true):'<div class="fx-meta">Sin jugador</div>')+'</div>'+(locked?'<span class="fx-pts">'+pts(live[pid]||0)+'</span>':'')+btn+'</div>'
+      return '<div class="fx-slot'+(p?'':' empty')+(locked?' locked':'')+'"><span class="fx-pos">'+s[1]+'</span>'+
+        (p?'<button type="button" class="fx-info fx-who" data-fx-info="'+pid+'" aria-label="Ver estadísticas de '+esc(p.n)+'">'+playerLine(pid,true)+'</button>':'<div class="fx-who"><div class="fx-meta">Sin jugador</div></div>')+(locked?'<span class="fx-pts">'+pts(live[pid]||0)+'</span>':'')+btn+'</div>'
     }).join('');
     renderPicker();
+  }
+  /* Por qué no se puede agregar a un jugador en la posición abierta ('' = sí se puede). */
+  function whyNot(id){
+    if(!openSlot||!pool[id]) return 'Abre una posición para agregarlo';
+    var s=null; SLOTS.forEach(function(x){if(x[0]===openSlot)s=x});
+    var p=pool[id], cur=mine[openSlot], budget=CAP-spent(mine)+(cur&&pool[cur]?pool[cur].s:0), maxPick=budget-reserveFor(openSlot), taken={};
+    SLOTS.forEach(function(x){if(x[0]!==openSlot&&mine[x[0]])taken[mine[x[0]]]=1});
+    return p.pos!==s[2]?'No es '+s[1]:id===cur?'Ya lo tienes en esta posición':taken[id]?'Ya está en tu alineación':p.k<=Date.now()?'Su partido ya empezó':
+      p.s>budget?'No te alcanza':p.s>maxPick?'Te dejaría sin dinero para llenar las demás posiciones':'';
   }
   function renderPicker(){
     var box=$('fxPicker'); if(!openSlot){box.hidden=true;return}
@@ -3498,13 +3584,13 @@ body:not([data-view="semana"]) .install-cta{display:none}
     var cur=mine[openSlot], now=Date.now(), budget=CAP-spent(mine)+(cur&&pool[cur]?pool[cur].s:0), maxPick=budget-reserveFor(openSlot);
     $('fxPickTitle').textContent='Elige tu '+s[1]+' · puedes gastar hasta '+money(Math.max(0,maxPick));
     var q=($('fxSearch').value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
-    var taken={}; SLOTS.forEach(function(x){if(x[0]!==openSlot&&mine[x[0]])taken[mine[x[0]]]=1});
     var list=Object.keys(pool).filter(function(id){var p=pool[id];if(p.pos!==s[2])return false;
       if(!q)return true; var h=(p.n+' '+p.t+' '+p.o).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); return h.indexOf(q)>=0});
     list.sort(function(a,b){return pool[b].s-pool[a].s||pool[b].a-pool[a].a});
     var html=(cur?'<button type="button" class="fx-btn" data-fx-pick="" style="margin-bottom:6px">Quitar a '+esc(pool[cur]?pool[cur].n:'jugador')+'</button>':'')+
-      list.slice(0,150).map(function(id){var p=pool[id], why=taken[id]?'Ya está en tu alineación':p.k<=now?'Su partido ya empezó':p.s>budget?'No te alcanza':p.s>maxPick?'Te dejaría sin dinero para llenar las demás posiciones':'';
-        return '<button type="button" class="fx-prow" data-fx-pick="'+id+'"'+(why||id===cur?' disabled':'')+'><div class="fx-who">'+playerLine(id)+(why?'<div class="fx-meta" style="color:var(--red)">'+why+'</div>':'')+'</div><span class="fx-sal">'+money(p.s)+'</span></button>'}).join('');
+      list.slice(0,150).map(function(id){var p=pool[id], why=whyNot(id);
+        return '<div class="fx-prow"><button type="button" class="fx-info" data-fx-info="'+id+'" aria-label="Ver estadísticas de '+esc(p.n)+'"><div class="fx-who">'+playerLine(id)+(why?'<div class="fx-meta" style="color:var(--red)">'+why+'</div>':'')+'</div></button>'+
+          '<div class="fx-buy"><span class="fx-sal">'+money(p.s)+'</span><button type="button" class="fx-btn main fx-add" data-fx-pick="'+id+'"'+(why?' disabled':'')+'>Agregar</button></div></div>'}).join('');
     $('fxPList').innerHTML=html||'<p class="fx-note">No hay jugadores con esa búsqueda.</p>';
   }
   function renderWeek(){
@@ -3517,7 +3603,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       rows.map(function(r,i){
         var det='';
         if(expanded===r.m){var lu=picks[r.m]||{};det='<tr class="fx-detail"><td colspan="4">'+SLOTS.map(function(s){var v=lu[s[0]];
-          return '<div><b>'+s[1]+':</b> '+(v==='?'?'<span class="hid">🔒 se revela al kickoff</span>':v&&pool[v]?esc(pool[v].n)+' ('+esc(pool[v].t)+') · '+pts(live[v]||0)+' pts'+(lines[v]?' <span class="hid">· '+esc(lines[v])+'</span>':''):'<span class="hid">—</span>')+'</div>'}).join('')+'</td></tr>'}
+          return '<div><b>'+s[1]+':</b> '+(v==='?'?'<span class="hid">🔒 se revela al kickoff</span>':v&&pool[v]?'<button type="button" class="fx-link" data-fx-info="'+v+'">'+esc(pool[v].n)+'</button> ('+esc(pool[v].t)+') · '+pts(live[v]||0)+' pts'+(lines[v]?' <span class="hid">· '+esc(lines[v])+'</span>':''):'<span class="hid">—</span>')+'</div>'}).join('')+'</td></tr>'}
         return '<tr class="fx-row'+(r.m===me?' fx-me':'')+'" data-fx-member="'+r.m+'"><td>'+(i+1)+'</td><td><b>'+r.m+'</b></td><td class="n">'+r.n+'/'+SLOTS.length+'</td><td class="n">'+pts(r.p)+'</td></tr>'+det
       }).join('')+'</tbody></table>';
   }
@@ -3547,6 +3633,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       if(tab!=='mine'){loadOthers(true).then(loadStatus).then(render)} render();return}
     b=t.closest('[data-fx-open]'); if(b){openSlot=b.getAttribute('data-fx-open');$('fxSearch').value='';render();
       setTimeout(function(){$('fxPicker').scrollIntoView({behavior:'smooth',block:'start'})},30);return}
+    b=t.closest('[data-fx-info]'); if(b){showInfo(b.getAttribute('data-fx-info'));return}
     b=t.closest('[data-fx-pick]'); if(b&&!b.disabled){var pid=b.getAttribute('data-fx-pick');
       var cur=mine[openSlot]; if(cur&&pool[cur]&&pool[cur].k<=Date.now()){say('Ese jugador ya está cerrado.',true);return}
       setSlot(openSlot,pid||null);return}
