@@ -3356,7 +3356,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
         var pl=r.player||{}, pos=pl.position, t=ab(r.team||pl.team), gm=game[t];
         if(POSS.indexOf(pos)<0||!gm) return;
         if(/^(Out|IR|PUP|Sus|NA|DNR|COV)/i.test(pl.injury_status||'')) return;
-        var pr=ptsFor(pos,r.stats||{}); if(!(pr>=2)) return;
+        var pr=ptsFor(pos,r.stats||{}); if(!(pr>0)) return;   /* todos los que Sleeper proyecta con algo de puntos */
         list.push({id:String(r.player_id),pos:pos,pr:pr,x:{
           n:pos==='DEF'?'Defensa '+(pl.last_name||t):((pl.first_name||'')+' '+(pl.last_name||'')).trim(),
           t:t,o:gm[1],at:gm[2],pos:pos,a:Math.round(pr*10)/10,k:gm[0].k,g:gm[0].id}, inj:pl.injury_status});
@@ -3570,7 +3570,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     getJ(SL+'state/nfl').then(function(st){
       if(!st||st.season_type!=='regular'||!(+st.week>=1&&+st.week<=18)) throw {msg:'El fantasy se juega en la temporada regular de la NFL. Vuelve cuando empiece la siguiente semana.'};
       W={season:+st.season,week:+st.week,events:[]};
-      KEY=W.season+'_'+W.week+'_v2'; $('fxWeekTag').textContent='Fantasy · Semana '+W.week;
+      KEY=W.season+'_'+W.week+'_v3';   /* v3: lista ampliada (proyección > 0) */ $('fxWeekTag').textContent='Fantasy · Semana '+W.week;
       return loadGames().catch(function(e){throw {msg:SLEEPER_MSG}});
     }).then(loadPool).then(function(p){
       pool=p; return Promise.all([loadMine(),loadStatus(),loadResults(),refreshLive().catch(function(){})]);
