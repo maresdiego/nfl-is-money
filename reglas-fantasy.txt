@@ -65,7 +65,7 @@ Qué revisan:
       allow create: if request.auth != null && request.resource.data.cap == 50000;
     }
 
-    // Un documento por posición: {temporada}_{semana}_v2_{MIEMBRO}_{POS}.
+    // Un documento por posición: {temporada}_{semana}_v3_{MIEMBRO}_{POS}.
     // Se crean vacías; después solo se cambian (no se borran). Un jugador se cierra al kickoff de su partido.
     match /fantasy_picks/{id} {
       allow read: if request.auth != null &&
