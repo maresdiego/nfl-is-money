@@ -2124,7 +2124,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
 <details class="fx-rules">
   <summary>¿Cómo se juega?</summary>
   <ul>
-    <li>Cada semana eliges 8: <b>1 QB, 1 RB, 2 WR, 1 TE, 1 FLEX (otro RB, WR o TE), 1 pateador (K) y 1 defensa (DEF)</b>. Hasta la Semana 13 eran 7, sin FLEX, sin capitán y sin estrategia.</li>
+    <li>Cada semana eliges 8: <b>1 QB, 1 RB, 2 WR, 1 TE, 1 FLEX (otro RB, WR o TE), 1 pateador (K) y 1 defensa (DEF)</b>. Hasta la Semana 12 eran 7, sin FLEX, sin capitán y sin estrategia.</li>
     <li><b>Capitán:</b> toca la <b>C</b> junto a un jugador de tu alineación. Sus puntos valen <b>×1.5</b>, pero cuesta <b>20% más</b> (uno de $10,000 cuesta $12,000 como capitán). Es opcional, solo puede haber uno y se cierra cuando empieza su partido. Si cambias a tu capitán por otro jugador, tienes que volver a elegir capitán.</li>
     <li><b>Estrategia de la semana:</b> <b>Juego aéreo</b> (pases y recepciones ×1.5, carreras ×0.75), <b>Equilibrado</b> (todo ×1) o <b>Juego terrestre</b> (pases y recepciones ×0.75, carreras ×1.5). Se guarda antes del primer partido de la semana; si no eliges, juegas Equilibrado. Los balones perdidos (fumbles e intercepciones) valen lo mismo con las tres y no cambia al pateador ni a la defensa. La de los demás se ve cuando se cierra.</li>
     <li><b>Toca el nombre</b> de cualquier jugador para ver sus estadísticas de la temporada y partido por partido. Para elegirlo usa el botón <b>Agregar</b>.</li>
@@ -3392,7 +3392,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
    - Proyecciones (para los precios): api.sleeper.com/projections/nfl/{temporada}/{semana}
    - Estadísticas en vivo (para los puntos): api.sleeper.app/v1/stats/nfl/regular/{temporada}/{semana}
    Alineación: 1 QB, 1 RB, 2 WR, 1 TE, 1 FLEX (RB, WR o TE), 1 K y 1 DEF con $50,000, más un capitán
-   y la estrategia de la semana (formato 4, desde la Semana 14 de 2026; antes eran 7 posiciones sin capitán ni estrategia).
+   y la estrategia de la semana (formato 4, desde la Semana 13 de 2026; antes eran 7 posiciones sin capitán ni estrategia).
    Precios: el primero que abre el fantasy en la semana los calcula con las proyecciones y los guarda en
    fantasy_pool/{KEY}; quedan fijos para todos. Cada posición es un documento en fantasy_picks/{KEY}_{MIEMBRO}_{POS}
    con el precio (s) y el kickoff (k) del jugador; las reglas de Firestore revisan precio, kickoff y presupuesto. */
@@ -3403,7 +3403,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   /* Posiciones: [id, etiqueta, posición o lista de posiciones que acepta] */
   var SLOTS3=[['QB','QB','QB'],['RB','RB','RB'],['WR1','WR','WR'],['WR2','WR','WR'],['TE','TE','TE'],['K','K','K'],['DEF','DEF','DEF']];
   var SLOTS4=SLOTS3.slice(0,5).concat([['FLEX','FLEX',['RB','WR','TE']]],SLOTS3.slice(5));
-  var V4_FROM=2026*100+14, V4=false, SLOTS=SLOTS3;   /* se decide en start() según la semana */
+  var V4_FROM=2026*100+13, V4=false, SLOTS=SLOTS3;   /* se decide en start() según la semana */
   var POSS=['QB','RB','WR','TE','K','DEF'];
   function fits(s,pos){return typeof s[2]==='string'?s[2]===pos:s[2].indexOf(pos)>=0}
   function slotOf(id){for(var i=0;i<SLOTS.length;i++)if(SLOTS[i][0]===id)return SLOTS[i];return null}
