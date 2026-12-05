@@ -1,0 +1,50 @@
+REGLAS DE FIREBASE PARA EL FANTASY
+==================================
+Dónde pegarlas: Firebase Console → proyecto nfl-is-money-picks → Firestore Database → pestaña "Reglas".
+Pega este bloque DENTRO de "match /databases/{database}/documents { ... }", junto a las reglas que ya
+tienes (quiniela, picks, etc.). No borres las demás. Luego presiona "Publicar".
+
+    // ---------- FANTASY ----------
+    function fxMember() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.member;
+    }
+    function fxCanPlay() {
+      let u = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return request.auth != null && !(u.get('role', '') == 'viewer');
+    }
+
+    // Precios de la semana: los calcula el primero que abre el fantasy y ya no se pueden cambiar.
+    match /fantasy_pool/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+
+    // Un documento por posición de la alineación: {temporada}_{semana}_{MIEMBRO}_{POS}.
+    // Tú siempre ves los tuyos; los de los demás se ven hasta que empieza el partido de ese jugador.
+    // Solo puedes guardar o quitar antes del kickoff, y el kickoff debe ser el real (sale de los precios).
+    match /fantasy_picks/{id} {
+      allow read: if request.auth != null &&
+        (resource == null || resource.data.member == fxMember() || request.time >= resource.data.k);
+      allow create, update: if fxCanPlay()
+        && request.resource.data.member == fxMember()
+        && id == request.resource.data.key + '_' + fxMember() + '_' + request.resource.data.slot
+        && request.time < request.resource.data.k
+        && request.resource.data.k.toMillis() ==
+           get(/databases/$(database)/documents/fantasy_pool/$(request.resource.data.key)).data.p[request.resource.data.pid].k
+        && (resource == null || request.time < resource.data.k);
+      allow delete: if fxCanPlay() && resource.data.member == fxMember() && request.time < resource.data.k;
+    }
+
+    // Cuántos jugadores lleva cada quien (para "X de 8 ya armaron su alineación").
+    match /fantasy_status/{id} {
+      allow read: if request.auth != null;
+      allow write: if fxCanPlay() && id == request.resource.data.key + '_' + fxMember()
+        && request.resource.data.member == fxMember();
+    }
+
+    // Puntos finales de cada semana (se guardan solos cuando termina el último partido).
+    match /fantasy_results/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+    // ---------- FIN FANTASY ----------
