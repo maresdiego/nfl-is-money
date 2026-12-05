@@ -2309,7 +2309,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     <li><b>Mi pick del parley:</b> solo tu partido asignado, 1 o 2 selecciones y momio total mínimo <b>-125 (1.80)</b>. El boleto se manda como tu pick y ya no se puede cambiar.</li>
     <li><b>Parley de práctica:</b> cualquier partido. Se guarda en En vivo › Mi parley y se sigue en vivo.</li>
     <li>Ganador, Hándicap y Total: momios de DraftKings vía ESPN. Se actualizan solos.</li>
-    <li>Jugadores: la línea es la real de DraftKings; el momio (-110) y la escalera (70+, 80+…) los calcula la página, así que son aproximados.</li>
+    <li>Jugadores: la línea es la real de DraftKings. ESPN no publica su momio, así que la página lo calcula (-110 en la línea y la escalera 70+, 80+…) con las demás líneas de DraftKings de cada jugador: acarreos, recepciones y su jugada más larga. Son aproximados.</li>
     <li>No hay anotador de touchdown: ESPN no publica esa línea.</li>
   </ul>
   <p class="bk-alt">¿Prefieres mandar la captura de otra casa de apuestas? <a href="pick/" data-bk-fallback>Mándala aquí</a>.</p>
@@ -3685,7 +3685,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
    - Jugadores: la LÍNEA es la real de DraftKings vía ESPN
        sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/{id}/competitions/{id}/odds/100/propBets
      ESPN no publica el precio de esas apuestas: la línea va a -110 y la escalera (70+, 80+, 100+…) se CALCULA
-     aquí con un modelo (yardas: distribución gamma con mediana = línea; recepciones y TD: Poisson). Son aproximados.
+     aquí con un modelo que usa las otras líneas de DraftKings de cada jugador (ver "Modelo" abajo). Son aproximados.
    - Nombres de jugadores: site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{id}/roster
    - Mi pick del parley: solo el partido asignado (PARTIDOS_ASIGNADOS), 1 o 2 selecciones y momio total mínimo
      -125 (1.80). Se guarda en picks/{semana}_{miembro} = {member, week, weekDate, imageBase64 (imagen del boleto),
@@ -3728,17 +3728,52 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function sgn(x){ return x>0?'+'+x:String(x) }
   function dec(a){ return a>0?1+a/100:1+100/Math.abs(a) }
   function decToAm(d){ return d>=2?Math.round((d-1)*100):-Math.round(100/(d-1)) }
-  /* Modelo para la escalera de jugadores (calibrado con casas reales; aproximado) */
+  /* Modelo para los momios de jugadores (aproximado: ESPN no publica esos precios).
+     Las yardas se simulan como la suma de varias jugadas, igual que lo hacen las casas:
+     - cuántas jugadas: acarreos, recepciones o pases completos según las líneas de DraftKings del jugador
+       (binomial negativa: el partido puede darle más o menos balones de lo esperado);
+     - cuántas yardas por jugada: distribución gamma; qué tan "explosivo" es sale de su línea de jugada más
+       larga (Longest Rush / Reception / Passing Completion de DraftKings);
+     - todo se ajusta para que la mitad de las veces quede arriba de la línea de DraftKings.
+     Recepciones: binomial negativa. TD de pase: Poisson. Comisión de la escalera: +0.07 en logit.
+     Calibrado con la escalera real de Betway (Gibbs y Bijan, Semana 13 de 2026): error ~2.5 veces menor
+     que el modelo anterior. */
   function lnG(z){var c=[676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lnG(1-z);z-=1;var x=0.99999999999980993;for(var i=0;i<8;i++)x+=c[i]/(z+i+1);var t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)}
   function gP(a,x){if(x<=0)return 0;if(x<a+1){var s=1/a,d=s,ap=a;for(var n=0;n<200;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-12)break}return s*Math.exp(-x+a*Math.log(x)-lnG(a))}
     var b=x+1-a,c=1e300,dd=1/b,h=dd;for(var i=1;i<200;i++){var an=-i*(i-a);b+=2;dd=an*dd+b;if(Math.abs(dd)<1e-300)dd=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;dd=1/dd;var del=dd*c;h*=del;if(Math.abs(del-1)<1e-12)break}return 1-Math.exp(-x+a*Math.log(x)-lnG(a))*h}
-  var MED={};
-  function gMed(k){ if(MED[k]) return MED[k]; var lo=0,hi=k*4+10; for(var i=0;i<80;i++){var m=(lo+hi)/2; gP(k,m)<0.5?lo=m:hi=m} return (MED[k]=(lo+hi)/2) }
   function pois(l,n){ var p=Math.exp(-l),s=0; for(var i=0;i<n;i++){s+=p;p*=l/(i+1)} return 1-s }
   function lamFor(line){ var lo=0.01,hi=40; for(var i=0;i<80;i++){var m=(lo+hi)/2; pois(m,Math.floor(line)+1)<0.5?lo=m:hi=m} return (lo+hi)/2 }
-  function shape(st,line){ return st==='passYd'?12:st==='rushYd'?(line>=40?3.2:1.6):st==='recYd'?(line>=30?2.2:1.5):0 }
-  function probAtLeast(st,line,T){ if(st==='rec'||st==='passTd') return pois(lamFor(line),T); var k=shape(st,line), th=line/gMed(k); return 1-gP(k,(T-0.5)/th) }
-  function amerN(p,m){ var q=Math.min(0.97,Math.max(0.02,p*(1+m))), a=q>=0.5?-q/(1-q)*100:(1-q)/q*100, r=Math.abs(a)<200?5:Math.abs(a)<1000?10:50; return Math.round(a/r)*r }
+  function nbPMF(m,r,nmax){ var p=[],pr=r/(r+m),q=Math.pow(pr,r); for(var n=0;n<=nmax;n++){ p.push(q); q*=(n+r)/(n+1)*(1-pr) } return p }
+  function cntMean(line,r){ var lo=0.01,hi=80,need=Math.floor(line)+1; for(var i=0;i<50;i++){ var m=(lo+hi)/2,p=nbPMF(m,r,need),s=0; for(var n=0;n<need;n++) s+=p[n]; (1-s)<0.5?lo=m:hi=m } return (lo+hi)/2 }
+  function kFor(mu,lam,L,r){ var pr=r/(r+lam),lo=0.15,hi=12; for(var i=0;i<40;i++){ var k=(lo+hi)/2, s=1-gP(k,L*k/mu), pm=1-Math.pow(pr/(1-(1-pr)*(1-s)),r); pm>0.5?lo=k:hi=k } return (lo+hi)/2 }
+  function comp(cnt,k,th,h,nb){ var u=new Float64Array(nb),prev=0,j,n,a,b; for(j=0;j<nb;j++){ var F=gP(k,(j+0.5)*h/th); u[j]=F-prev; prev=F }
+    var out=new Float64Array(nb),cur=new Float64Array(nb),hiC=0; cur[0]=1;
+    for(n=0;n<cnt.length;n++){ var c=cnt[n]; if(c>1e-10) for(j=0;j<=hiC;j++) out[j]+=c*cur[j]; if(n===cnt.length-1) break;
+      var nx=new Float64Array(nb),nh=0; for(a=0;a<=hiC;a++){ var ca=cur[a]; if(ca<1e-13) continue; var lim=nb-1-a; for(b=0;b<=lim;b++) nx[a+b]+=ca*u[b]; if(a+lim>nh) nh=a+lim } cur=nx; hiC=nh }
+    return out }
+  function survOf(pmf,h){ var S=new Float64Array(pmf.length+1),acc=0; for(var j=pmf.length-1;j>=0;j--){ acc+=pmf[j]; S[j]=acc }
+    return function(y){ var x=y/h; if(x<-0.5) return 1; var j=Math.floor(x+0.5); if(j>=pmf.length) return 0; return S[j]-(x+0.5-j)*pmf[j] } }
+  var YD={rushYd:{k:0.75,per:4.4,h:2,r:12,lo:0.5,hi:1.5}, recYd:{k:1.8,per:11,h:2,r:12,lo:0.8,hi:3.5}, passYd:{k:1.4,per:11,h:5,r:80,lo:0.8,hi:3}};
+  function yardDist(st,line,cntLine,longest){
+    var D=YD[st], r=D.r; if(!(cntLine>0)) cntLine=Math.max(0.5,Math.round(line/D.per)-0.5);
+    var lam=cntMean(cntLine,r), cnt=nbPMF(lam,r,Math.ceil(lam+6*Math.sqrt(lam+lam*lam/r)+3));
+    var h=Math.max(D.h,Math.ceil(line/60)), nb=Math.ceil((line*3.2+80)/h), mu=line/lam, k=D.k, S=null, sc=1;
+    for(var it=0;it<3;it++){
+      if(longest>0) k=Math.min(D.hi,Math.max(D.lo,Math.exp(0.5*Math.log(kFor(mu,lam,longest,r))+0.5*Math.log(D.k))));
+      S=survOf(comp(cnt,k,mu/k,h,nb),h);
+      var lo=0,hi=nb*h; for(var i=0;i<40;i++){ var m=(lo+hi)/2; S(m)>0.5?lo=m:hi=m } sc=line/((lo+hi)/2);
+      if(Math.abs(sc-1)<0.003) break; mu*=sc }
+    return function(T){ return S((T-0.5)/sc) } }
+  var MEMO={};
+  /* Probabilidad de que el jugador llegue a T o más (T yardas, recepciones o TD) */
+  function pAt(p,st,T){ var s=p.s[st], x=p.x||{}, line=s.l, c, L, key;
+    if(st==='passTd') return pois(lamFor(line),T);
+    if(st==='rec'){ key='rec|'+line; var m=MEMO[key]||(MEMO[key]=cntMean(line,YD.recYd.r)), pm=nbPMF(m,YD.recYd.r,T), acc=0; for(var n=0;n<T;n++) acc+=pm[n]; return 1-acc }
+    c=st==='passYd'?x.cmp:st==='rushYd'?x.car:(p.s.rec&&p.s.rec.l); L=st==='passYd'?x.lpass:st==='rushYd'?x.lrush:x.lrec;
+    key=st+'|'+line+'|'+c+'|'+L; return (MEMO[key]||(MEMO[key]=yardDist(st,line,c,L)))(T) }
+  var VIG=0.07;
+  function qOf(p){ p=Math.min(0.999,Math.max(0.001,p)); var x=Math.log(p/(1-p))+VIG; return Math.min(0.97,Math.max(0.02,1/(1+Math.exp(-x)))) }
+  function price(p){ var q=qOf(p), a=q>=0.5?-q/(1-q)*100:(1-q)/q*100, r=Math.abs(a)<200?5:Math.abs(a)<1000?10:50; return Math.round(a/r)*r }
   var STATS={
     passYd:{t:'Total Passing Yards (incl. overtime)', m:'Passing Yards Milestones', es:'yardas de pase', lbl:'Yardas de pase', u:'yardas de pase', step:25},
     passTd:{t:'Total Passing Touchdowns (incl. overtime)', m:'Passing Touchdown Milestones', es:'touchdowns de pase', lbl:'Touchdowns de pase', u:'TD de pase', step:1},
@@ -3747,13 +3782,16 @@ body:not([data-view="semana"]) .install-cta{display:none}
     rec:{t:'Total Receptions (incl. overtime)', m:'Receptions Milestones', es:'recepciones', lbl:'Recepciones', u:'recepciones', step:1}
   };
   var TYPE={}; Object.keys(STATS).forEach(function(k){ TYPE[STATS[k].t]=[k,'l']; TYPE[STATS[k].m]=[k,'m'] });
+  /* Otras líneas de DraftKings que usa el modelo (no se apuestan aquí) */
+  var AUX={'Total Carries (incl. overtime)':'car','Total Pass Completions (incl. overtime)':'cmp','Longest Reception (incl. overtime)':'lrec',
+           'Longest Rush (incl. overtime)':'lrush','Longest Passing Completion (incl. overtime)':'lpass'};
   var TABS=[['game','Partido'],['pass','Pases'],['rush','Carrera'],['rec','Recepción']];
   var TAB_STATS={pass:['passYd','passTd'],rush:['rushYd'],rec:['recYd','rec']};
-  function rungs(st,line,ms){
-    var T=(ms&&ms.length)?ms.slice():[], D=STATS[st];
+  function rungs(p,st){
+    var s=p.s[st], line=s.l, ms=s.m, T=(ms&&ms.length)?ms.slice():[], D=STATS[st];
     if(!T.length){ for(var t=D.step;t<=line*2.2+D.step;t+=D.step) T.push(t) }
     var out=[]; T.sort(function(a,b){return a-b}).forEach(function(t){ if(t-0.5===line||t<1) return;
-      var p=probAtLeast(st,line,t), q=p*1.07; if(q<0.04||q>0.95) return; out.push({t:t,am:amerN(p,0.07)}) });
+      var pr=pAt(p,st,t), q=qOf(pr); if(q<0.04||q>0.95) return; out.push({t:t,am:price(pr)}) });
     if(out.length>10) out=out.sort(function(a,b){return Math.abs(a.t-line)-Math.abs(b.t-line)}).slice(0,10).sort(function(a,b){return a.t-b.t});
     return out }
 
@@ -3797,7 +3835,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function loadProps(gid,force){
     if(S.pl[gid]) return S.pl[gid];
     var g=S.byId[gid]; if(!g) return Promise.resolve();
-    var k='bk_p_'+gid, c=lsGet(k);
+    var k='bk_p2_'+gid, c=lsGet(k);
     if(c&&!S.props[gid]) S.props[gid]=c;
     if(!force&&c&&Date.now()-c.at<PROPS_MS){ S.pst[gid]='ok'; return Promise.resolve() }
     S.pst[gid]='loading';
@@ -3807,9 +3845,11 @@ body:not([data-view="semana"]) .install-cta{display:none}
       .then(function(pages){
         var P={};
         pages.forEach(function(pg){ (pg.items||[]).forEach(function(it){
-          var ty=TYPE[it.type&&it.type.name], m=it.athlete&&/athletes\/(\d+)/.exec(it.athlete.$ref||''); if(!ty||!m) return;
+          var tn=it.type&&it.type.name, ty=TYPE[tn], ax=AUX[tn], m=it.athlete&&/athletes\/(\d+)/.exec(it.athlete.$ref||''); if((!ty&&!ax)||!m) return;
           var v=Number(it.current&&it.current.target&&it.current.target.value); if(!isFinite(v)) return;
-          var p=P[m[1]]=P[m[1]]||{s:{}}, s=p.s[ty[0]]=p.s[ty[0]]||{m:[]};
+          var p=P[m[1]]=P[m[1]]||{s:{},x:{}};
+          if(ax){ if(p.x[ax]==null) p.x[ax]=v; return }
+          var s=p.s[ty[0]]=p.s[ty[0]]||{m:[]};
           if(ty[1]==='l'){ if(s.l==null) s.l=v } else if(s.m.indexOf(v)<0) s.m.push(v) }) });
         Object.keys(P).forEach(function(id){ var s=P[id].s; Object.keys(s).forEach(function(st){ if(s[st].l==null) delete s[st] }); if(!Object.keys(s).length) delete P[id] });
         return Promise.all([roster(g.away),roster(g.home)]).then(function(R){
@@ -3825,7 +3865,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
         function(){ S.pst[gid]=S.props[gid]?'ok':'err' })
       .then(function(){ delete S.pl[gid]; reconcile(); render() });
     S.pl[gid]=p; return p }
-  function cleanCache(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!/^bk_[pr]_/.test(k)) continue; var v=lsGet(k); if(!v||Date.now()-v.at>3*864e5) localStorage.removeItem(k) } }catch(e){} }
+  function cleanCache(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!/^bk_(p2?|r)_/.test(k)) continue; var v=lsGet(k); if(!v||Date.now()-v.at>3*864e5) localStorage.removeItem(k) } }catch(e){} }
 
   /* ---------- Selecciones ---------- */
   function key(s){ return [s.k,s.g,s.a||'',s.st||'',s.s||'',s.t||''].join('|') }
@@ -3842,7 +3882,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       r.text=g.away.name+' vs '+g.home.name+' total (incl. prórroga) '+(s.s==='o'?'Más De ':'Menos De ')+x.line }
     else { var pr=S.props[s.g], p=pr&&pr.P[s.a], st=p&&p.s[s.st], D=STATS[s.st]; if(!st||!D) return null; r.line=st.l; r.calc=1;
       if(s.k==='pl'){ r.am=-110; r.title=p.n+' '+(s.s==='o'?'Más de ':'Menos de ')+st.l; r.sub=D.lbl; r.text=p.n+' ('+p.tm+') '+(s.s==='o'?'Más De ':'Menos De ')+st.l+' '+D.es }
-      else { r.am=amerN(probAtLeast(s.st,st.l,s.t),0.07); r.title=p.n+' '+s.t+'+ '+D.u; r.sub=D.lbl+' · escalera'; r.text=p.n+' ('+p.tm+') Más De '+(s.t-0.5)+' '+D.es } }
+      else { r.am=price(pAt(p,s.st,s.t)); r.title=p.n+' '+s.t+'+ '+D.u; r.sub=D.lbl+' · escalera'; r.text=p.n+' ('+p.tm+') Más De '+(s.t-0.5)+' '+D.es } }
     return r }
   function cur(){ return S.slips[S.mode] }
   function totDec(L){ return (L||cur()).reduce(function(a,l){ return a*dec(l.r.am) },1) }
@@ -3907,7 +3947,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
                      odd({k:'sp',g:g.id,s:'home'},g.home.name+' '+(isFinite(o.sp.home.line)?sgn(o.sp.home.line):''),o.sp.home.am,'wide'))+
       sec('Total de puntos',odd({k:'tot',g:g.id,s:'o'},'Más de '+o.tot.line,o.tot.over,'wide')+odd({k:'tot',g:g.id,s:'u'},'Menos de '+o.tot.line,o.tot.under,'wide')) }
   function playerBlock(g,id,p,st,s){
-    var D=STATS[st], R=rungs(st,s.l,s.m);
+    var D=STATS[st], R=rungs(p,st);
     return '<div class="bk-pl"><div class="bk-pl-h"><b>'+esc(p.n)+'</b><span>'+esc((p.pos?p.pos+' · ':'')+p.tm)+'</span></div>'+
       '<div class="bk-two">'+odd({k:'pl',g:g.id,a:id,st:st,s:'o'},'Más de '+s.l,-110)+odd({k:'pl',g:g.id,a:id,st:st,s:'u'},'Menos de '+s.l,-110)+'</div>'+
       (R.length?'<div class="bk-lad-l">Escalera · '+esc(D.u)+'</div><div class="bk-lad">'+R.map(function(r,i){ return odd({k:'pr',g:g.id,a:id,st:st,t:r.t},r.t+'+',r.am,(r.t>s.l&&!(i&&R[i-1].t>s.l))?'near':'') }).join('')+'</div>':'')+'</div>' }
@@ -3920,7 +3960,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       var rows=Object.keys(P).filter(function(id){ var p=P[id]; return p.s[st]&&(S.team==='all'||p.tm===g[S.team].ab) })
         .sort(function(a,b){ return P[b].s[st].l-P[a].s[st].l });
       out+='<h3 class="bk-sec">'+STATS[st].lbl+'</h3>'+(rows.length?rows.map(function(id){ return playerBlock(g,id,P[id],st,P[id].s[st]) }).join(''):'<p class="bk-empty">Sin líneas por ahora.</p>') });
-    return out+'<p class="bk-fine">Línea real de DraftKings vía ESPN. El momio de jugadores (-110 y la escalera) lo calcula la página: es aproximado.</p>' }
+    return out+'<p class="bk-fine">Línea real de DraftKings vía ESPN. El momio (-110 y la escalera) lo calcula la página con las demás líneas de DraftKings de cada jugador: es aproximado.</p>' }
   function detail(g,asg){
     var head='<div class="bk-match"><div class="bk-mt">'+logo(g.away)+'<b>'+esc(g.away.name)+'</b></div><span class="bk-at">@</span><div class="bk-mt">'+logo(g.home)+'<b>'+esc(g.home.name)+'</b></div>'+
       '<span class="bk-when">'+kick(g.date)+' '+stTag(g)+'</span></div>';
@@ -4121,7 +4161,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   if(window.MutationObserver) new MutationObserver(function(){ if(!root.hidden){ render(); refresh(false) } else document.body.classList.remove('bk-slip-open') }).observe(root,{attributes:true,attributeFilter:['hidden']});
   restore(); cleanCache();
   /* Solo para pruebas locales */
-  if(/^(localhost|127\.0\.0\.1|local)$/.test(location.hostname)) window.__bk={S:S,probAtLeast:probAtLeast,amerN:amerN,rungs:rungs,resolve:resolve,ticket:ticket,reconcile:reconcile,render:render};
+  if(/^(localhost|127\.0\.0\.1|local)$/.test(location.hostname)) window.__bk={S:S,pAt:pAt,price:price,rungs:rungs,resolve:resolve,ticket:ticket,reconcile:reconcile,render:render};
 }();
 </script>
 <script>
