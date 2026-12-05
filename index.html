@@ -1064,6 +1064,16 @@ body[data-view="quiniela"] .fab-pick{display:none}
   body.gp-sheet .gp-close{display:flex;position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(80vh - 22px);z-index:175;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;border:0;background:var(--white);color:var(--ink);font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 }
 body.gp-sheet #viewPartidos{animation:none;transform:none}
+/* Hojas que salen desde abajo: una agarradera arriba indica que se cierran deslizando hacia abajo */
+body.gp-sheet #gamePanel::before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line,#d9dee2);pointer-events:none}
+@media(max-width:639px){
+  .fx-sheet-box::before{content:"";position:absolute;top:7px;left:50%;z-index:6;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:rgba(255,255,255,.6);pointer-events:none}
+  .fx-sheet:not([hidden]) .fx-sheet-box{animation:fxUp .28s cubic-bezier(.2,.8,.2,1)}
+  .fx-sheet:not([hidden]) .fx-sheet-bg{animation:fxFade .28s ease}
+}
+@keyframes fxUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fxFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fx-sheet:not([hidden]) .fx-sheet-box,.fx-sheet:not([hidden]) .fx-sheet-bg{animation:none}}
 @keyframes f3sheet{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
 /* Tira de quién ya mandó (Picks recibidos) */
 .prc-strip{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
@@ -2669,6 +2679,8 @@ body:not([data-view="semana"]) .install-cta{display:none}
   document.addEventListener('touchend',function(e){
     if(sx==null)return; var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy, dt=Date.now()-st, tg=stg; sx=null;
     if(dt>700||Math.abs(dx)<60||Math.abs(dx)<1.6*Math.abs(dy)) return;
+    /* Con algo abierto encima (ficha, detalle del partido…) o deslizando desde el borde para regresar, no se cambia de pestaña */
+    if(window.__ovBlock&&window.__ovBlock(t.clientX-dx)) return;
     /* 1) Fotos del carrusel */
     var stage=tg.closest&&tg.closest('.ss-stage');
     if(stage){var fig=stage.parentElement, ui=fig&&fig.querySelector('.ss-ui'); if(ui&&!ui.hidden){var b=ui.querySelectorAll('.ss-btn'); var btn=dx<0?b[b.length-1]:b[0]; btn&&btn.click(); buzz(8)} return}
@@ -2693,7 +2705,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   /* 4) Jalar hacia abajo para actualizar */
   var ptr=document.createElement('div'); ptr.className='f7-ptr'; ptr.setAttribute('aria-hidden','true'); ptr.textContent='🏈'; document.body.appendChild(ptr);
   var py=null, pull=0;
-  document.addEventListener('touchstart',function(e){ py=((window.pageYOffset||0)<=0&&!document.body.classList.contains('gp-sheet')&&!(e.target.closest&&e.target.closest('.mast-menu,#gamePanel')))?e.touches[0].clientY:null; pull=0 },{passive:true});
+  document.addEventListener('touchstart',function(e){ py=((window.pageYOffset||0)<=0&&!document.body.classList.contains('gp-sheet')&&!(window.__ovBlock&&window.__ovBlock())&&!(e.target.closest&&e.target.closest('.mast-menu,#gamePanel')))?e.touches[0].clientY:null; pull=0 },{passive:true});
   document.addEventListener('touchmove',function(e){ if(py==null) return; if((window.pageYOffset||0)>0){py=null;pull=0;ptr.style.opacity=0;return} pull=Math.max(0,e.touches[0].clientY-py);
     var p=Math.min(1,pull/110); ptr.style.opacity=p; ptr.style.transform='translateY('+(p*40-30)+'px) rotate('+(p*270)+'deg) scale('+(.6+.4*p)+')' },{passive:true});
   document.addEventListener('touchend',function(){ if(py==null) return; py=null;
@@ -3881,6 +3893,140 @@ body:not([data-view="semana"]) .install-cta{display:none}
     else if(tries>40){clearInterval(iv);say('No se pudo conectar. Recarga la página.',true)}},250);
   if(window.MutationObserver) new MutationObserver(function(){if(visible()){if(!started)start();else tickAll()}}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&started)tickAll()});
+}();
+</script>
+<script>
+/* Regresar con gestos. Lo que se abre encima de la página (ficha del jugador, detalle del partido,
+   lista para elegir jugador del fantasy, menú de semanas, guía para instalar y visor del boleto) se cierra:
+   - con "atrás" del teléfono o del navegador: cada cosa abierta deja una entrada en el historial;
+   - deslizándolo hacia abajo (las hojas que salen desde abajo);
+   - en la app de iPhone (la de la pantalla de inicio, que no tiene "atrás"), deslizando desde el borde izquierdo.
+   No toca la lógica de cada sección: cierra con los mismos botones ✕ que ya existen. */
+!function(){
+  var $=function(id){return document.getElementById(id)}, q=function(s){return document.querySelector(s)};
+  var H=window.history; if(!H||!H.pushState) return;
+  var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var vis=function(el){return !!el&&!el.hidden&&el.getClientRects().length>0};
+  var tap=function(el){el&&el.click()};
+  /* open: ¿está abierto?  close: ciérralo.  modal: tapa la página.  box: lo que sigue al dedo (y also, que va pegado);
+     sc: lo que hace scroll (solo se arrastra si está hasta arriba);  bg: el fondo oscuro que se aclara al arrastrar */
+  var K={
+    picker:{open:function(){return vis($('fxPicker'))}, close:function(){tap($('fxPickClose'))}},
+    menu:{open:function(){var m=$('mastMenu');return !!m&&!m.hidden}, close:function(){tap($('mastWeek'))}},
+    game:{modal:1, open:function(){var g=$('gamePanel');return document.body.classList.contains('gp-sheet')&&!!g&&!g.hidden},
+      close:function(){tap(q('.gp-close'))}, box:function(){return $('gamePanel')}, sc:function(){return $('gamePanel')},
+      also:function(){return [q('.gp-close')]}, bg:function(){return q('.gp-backdrop')}},
+    card:{modal:1, open:function(){var s=$('fxSheet');return !!s&&!s.hidden}, close:function(){tap(q('#fxSheet .fx-sheet-bg'))},
+      box:function(){return $('fxSheetBox')}, sc:function(){return $('fxSheetBox')}, bg:function(){return q('#fxSheet .fx-sheet-bg')}},
+    inst:{modal:1, open:function(){return !!q('.inst-guide')}, close:function(){tap(q('.inst-guide .inst-x'))},
+      box:function(){return q('.inst-guide .inst-sheet')}, sc:function(){return q('.inst-guide')}},
+    ticket:{modal:1, open:function(){return !!q('.mp-viewer')}, close:function(){tap(q('.mp-viewer > button'))},
+      box:function(){return q('.mp-viewer')}, sc:function(){return q('.mp-viewer')}}
+  };
+  var ORDER=['picker','menu','game','card','inst','ticket'];
+  var isOpen=function(k){try{return !!K[k].open()}catch(e){return false}};
+  var parts=function(k){var c=K[k];return c.box?[c.box()].concat(c.also?c.also():[]).filter(Boolean):[]};
+  function clean(k){parts(k).forEach(function(el){el.style.transform='';el.style.transition='';el.style.animation=''});
+    var b=K[k].bg&&K[k].bg(); if(b){b.style.opacity='';b.style.transition='';b.style.animation=''}}
+  function shut(k){try{K[k].close()}catch(e){} clean(k)}
+
+  /* ---- Historial: una entrada por cada cosa abierta ---- */
+  var depth=function(s){return s&&typeof s.nimOv==='number'?s.nimOv:0};
+  var base=depth(H.state);                      /* si se recargó con algo abierto, se parte de ahí */
+  var SR=('scrollRestoration' in H)?H.scrollRestoration:null;
+  var setSR=function(m){if(SR!=null){try{H.scrollRestoration=m}catch(e){}}};
+  var stack=[], busy=false, bt=null, qt=null;
+  function settle(){busy=false;clearTimeout(bt);if(!stack.length)setSR(SR);check()}
+  function check(){
+    qt=null; if(busy) return;
+    var keep=stack.filter(isOpen);
+    stack.forEach(function(k){if(keep.indexOf(k)<0)clean(k)});
+    if(keep.length<stack.length){
+      stack=keep;
+      /* se cerró con su ✕, tocando afuera o eligiendo algo: se quita su entrada del historial */
+      var n=depth(H.state)-(base+stack.length);
+      if(n>0){busy=true;bt=setTimeout(settle,900);H.go(-n);return}
+    }
+    ORDER.forEach(function(k){
+      if(stack.indexOf(k)>=0||!isOpen(k)) return;
+      if(!stack.length) setSR('manual');        /* al regresar, la página se queda donde está */
+      stack.push(k);
+      try{H.pushState({nimOv:base+stack.length},'')}catch(e){stack.pop()}
+    });
+    listen();
+  }
+  var later=function(){if(!qt)qt=setTimeout(check,30)};
+  window.addEventListener('popstate',function(e){
+    var d=depth(e.state);
+    while(stack.length&&base+stack.length>d) shut(stack.pop());
+    if(busy){settle();return}
+    if(!stack.length) setSR(SR);
+    listen();
+  });
+  if(window.MutationObserver){
+    new MutationObserver(later).observe(document.body,{childList:true,attributes:true,attributeFilter:['class','data-view']});
+    new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  }
+
+  /* ---- Gestos ---- */
+  var EDGE=26;
+  var modal=function(){for(var i=0;i<ORDER.length;i++){if(K[ORDER[i]].modal&&isOpen(ORDER[i]))return ORDER[i]}return null};
+  var edgeOn=function(){return navigator.standalone===true&&stack.length>0};
+  /* Para los otros gestos de la página (cambiar de pestaña, jalar para actualizar) */
+  window.__ovBlock=function(x){return !!modal()||(x!=null&&x<EDGE&&edgeOn())};
+  var T=null;
+  function scrolled(el,X){for(;el&&el!==document.body;el=el.parentElement){if(el.scrollTop>0)return true;if(el===X.box)break}return !!(X.sc&&X.sc.scrollTop>0)}
+  function put(X,x,y){X.els.forEach(function(el){el.style.transform=(x||y)?'translate3d('+x+'px,'+y+'px,0)':''});
+    if(X.bg) X.bg.style.opacity=String(Math.max(0,1-(X.mode==='edge'?x/innerWidth:y/X.h)))}
+  function start(X){X.els.forEach(function(el){el.style.transition='none';el.style.animation='none'}); if(X.bg){X.bg.style.transition='none';X.bg.style.animation='none'}}
+  document.addEventListener('touchstart',function(e){
+    T=null; if(e.touches.length!==1) return;
+    var t=e.touches[0], k, c;
+    if(t.clientX<EDGE&&edgeOn()) k=stack[stack.length-1];
+    else { k=modal(); c=k&&K[k]; if(!c||!c.box||!c.box()||!c.box().contains(e.target)) return }
+    c=K[k];
+    var box=c.box&&c.box();
+    T={k:k,mode:t.clientX<EDGE&&edgeOn()?'edge?':'down?',box:box,els:parts(k),sc:c.sc&&c.sc(),bg:c.bg&&c.bg(),
+       x:t.clientX,y:t.clientY,t:Date.now(),h:(box&&box.offsetHeight)||innerHeight};
+  },{passive:true,capture:true});
+  /* El "touchmove" que puede frenar el scroll solo se escucha mientras hay algo abierto: así la página se desliza igual de suave */
+  var moving=false;
+  function listen(){var w=stack.length>0; if(w===moving) return; moving=w;
+    if(w) document.addEventListener('touchmove',onMove,{passive:false,capture:true}); else document.removeEventListener('touchmove',onMove,true)}
+  function onMove(e){
+    if(!T) return; var t=e.touches[0], dx=t.clientX-T.x, dy=t.clientY-T.y;
+    if(T.mode==='edge?'||T.mode==='down?'){
+      if(Math.abs(dx)<4&&Math.abs(dy)<4) return;
+      if(T.mode==='edge?'&&dx>0&&dx>=Math.abs(dy)) T.mode='edge';
+      else if(T.mode==='down?'&&dy>0&&dy>=Math.abs(dx)&&!scrolled(e.target,T)) T.mode='down';
+      else { T=null; return }
+      start(T);
+    }
+    if(e.cancelable) e.preventDefault();
+    if(T.mode==='down') put(T,0,Math.max(0,dy)); else put(T,Math.max(0,dx),0);
+  }
+  function end(e){
+    if(!T) return; var X=T; T=null; if(X.mode!=='down'&&X.mode!=='edge') return;
+    var t=e.changedTouches&&e.changedTouches[0], dx=t?t.clientX-X.x:0, dy=t?t.clientY-X.y:0, dt=Math.max(1,Date.now()-X.t);
+    var d=X.mode==='down'?dy:dx, size=X.mode==='down'?X.h:innerWidth;
+    var go=e.type==='touchend'&&(d>Math.min(140,size*.3)||(d>40&&d/dt>.5));
+    if(go){
+      var fin=function(){ if(X.mode==='edge') H.back(); else shut(X.k) };
+      if(RM||!X.els.length){fin();return}
+      X.els.forEach(function(el){el.style.transition='transform .2s ease-in'});
+      if(X.bg){X.bg.style.transition='opacity .2s';X.bg.style.opacity='0'}
+      X.els.forEach(function(el){el.style.transform=X.mode==='down'?'translate3d(0,'+(X.h+80)+'px,0)':'translate3d('+(innerWidth+40)+'px,0,0)'});
+      setTimeout(fin,190);
+    } else {
+      /* no llegó: regresa a su lugar */
+      X.els.forEach(function(el){el.style.transition='transform .2s ease-out';el.style.transform=''});
+      if(X.bg){X.bg.style.transition='opacity .2s';X.bg.style.opacity=''}
+      setTimeout(function(){if(T)return; X.els.forEach(function(el){el.style.transition=''}); if(X.bg) X.bg.style.transition=''},230);
+    }
+  }
+  document.addEventListener('touchend',end,{capture:true});
+  document.addEventListener('touchcancel',end,{capture:true});
+  check();
 }();
 </script>
 
