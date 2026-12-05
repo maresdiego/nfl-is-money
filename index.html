@@ -848,6 +848,102 @@ span.fx-cap{cursor:default}
 .fx-btn{min-height:40px;padding:0 12px;border:1.5px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);font-weight:700;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .fx-btn.main{background:var(--navy);color:var(--white)}
 .fx-btn:disabled{opacity:.45;cursor:default}
+/* ---- Armado del equipo: mercado de jugadores + campo (con los colores de la página) ---- */
+.fxb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.fxb>*{min-width:0}
+.fxb-panel{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--elev-1)}
+.fxb-h{margin:0 0 10px;padding-left:9px;border-left:5px solid var(--red);font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;color:var(--navy)}
+@media(min-width:900px){.fxb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.fxb-market{grid-column:1;grid-row:1}.fxb-squad{grid-column:2;grid-row:1}
+  .fxm-list{max-height:min(1000px,calc(100vh - 120px));overflow-y:auto;overscroll-behavior:contain}}
+.fxs-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fxs-pts{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:18px;color:var(--navy)}
+.fxs-bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 12px}
+.fxs-bt{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--ink)}
+.fxs-bt b{font-size:15.5px;color:var(--navy)}.fxs-bt b.over{color:var(--redtx)}
+.fxs-bar i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.fxs-bar i span{display:block;height:100%;background:var(--navy)}
+.fxs-bar small{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.fxs-avg{grid-column:1 / -1;font-size:12.5px;color:var(--muted)}
+.fxs-cap{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 10px;background:var(--surface2)}
+.fxs-c{flex:0 0 46px;display:flex;align-items:center;justify-content:center;background:var(--pylon-action);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px}
+.fxs-cap select{flex:1;min-width:0;max-width:100%}
+.fxm-in{width:100%;min-height:44px;margin:0;border:1.5px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);font-family:inherit;font-size:15px;padding:0 12px;box-sizing:border-box}
+.fxm-in::placeholder{color:var(--muted)}
+select.fxm-in,.fxs-cap select{-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23013369' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;text-overflow:ellipsis}
+.fxs-cap select{min-height:44px;border:0;background-color:transparent;color:var(--ink);font-family:inherit;font-size:15px;padding-left:12px}
+.fxs-cap select:disabled{opacity:1;color:var(--ink-2)}
+.fxs-tools{display:flex;gap:8px;margin:0 0 12px}
+.fxs-tool{flex:1;min-height:44px;border:1.5px solid var(--btn-edge);border-radius:999px;background:var(--btn-face);box-shadow:var(--btn-sh);color:var(--navy);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+#fxAuto{border-color:transparent;background:var(--btn-on);box-shadow:var(--btn-on-sh);color:#fff}
+.fxs-tool:disabled{opacity:.45;cursor:default}
+/* Campo de futbol americano en perspectiva (pasto y colores de la página) */
+.fxf{position:relative;height:500px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,var(--navy-dark),var(--navy));perspective:850px;perspective-origin:50% 0}
+.fxf-turf{position:absolute;left:7%;right:7%;top:3%;bottom:-1%;transform:rotateX(26deg);transform-origin:50% 100%;border-left:3px solid rgba(255,255,255,.9);border-right:3px solid rgba(255,255,255,.9);
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.7) 0 2px,transparent 2px 4.1667%),repeating-linear-gradient(to bottom,var(--turf) 0 8.3333%,var(--turf2) 8.3333% 16.6667%);box-shadow:0 0 0 8px #173f25,0 0 40px rgba(0,0,0,.5)}
+.fxf-ez{position:absolute;left:0;right:0;height:8.3333%;display:flex;align-items:center;justify-content:center;background:var(--navy);font-style:normal}
+.fxf-ez.top{top:0;border-bottom:2px solid rgba(255,255,255,.85)}.fxf-ez.bot{bottom:0;background:var(--red);border-top:2px solid rgba(255,255,255,.85)}
+.fxf-hash{position:absolute;left:0;right:0;top:8.3333%;bottom:8.3333%;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.6) 0 1px,transparent 1px 1%),repeating-linear-gradient(to bottom,rgba(255,255,255,.6) 0 1px,transparent 1px 1%);background-size:7px 100%,7px 100%;background-position:37% 0,63% 0;background-repeat:no-repeat}
+.fxf-spots{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:46px 4px 16px}
+.fxf-row{display:flex;justify-content:space-evenly;align-items:flex-start}
+.fxf-spot{position:relative;width:88px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.fxf-plus,.fxf-card{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;border:0;background:none;padding:0;margin:0;color:#fff;font-family:inherit;cursor:pointer}
+.fxf-empty svg{width:56px;height:50px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.fxf-plus b{display:flex;align-items:center;justify-content:center;width:72px;height:26px;margin-top:-4px;border-radius:999px;background:var(--surface);color:var(--navy);font-size:24px;font-weight:700;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.fxf-lbl{margin-top:4px;padding:1px 6px;border-radius:4px;background:var(--navy-dark);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11px;color:#fff;white-space:nowrap}
+.fxf-lbl small{font-size:9px;opacity:.8}
+.fxf-ph{width:58px;height:58px;border-radius:50%;overflow:hidden;background:var(--silver-bg);border:3px solid var(--tc,#fff);box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.fxf-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.fxf-ph.def{background:#fff}.fxf-ph.def img{object-fit:contain;padding:7px;box-sizing:border-box}
+.fxf-nm{max-width:100%;margin-top:4px;padding:2px 6px;border-radius:4px 4px 0 0;background:var(--navy);color:#fff;font-weight:700;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+.fxf-sub{max-width:100%;padding:1px 4px 2px;overflow:hidden;border-radius:0 0 4px 4px;background:var(--surface);color:var(--navy);font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;white-space:nowrap;box-sizing:border-box}
+.fxf-c{position:absolute;top:-5px;right:12px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:50%;background:var(--pylon-action);color:#fff;font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:14px}
+.fxf-lock{position:absolute;top:-5px;left:12px;font-style:normal;font-size:14px}
+.fxf-spot.cap .fxf-ph{border-color:var(--pylon-action)}
+.fxf-spot.sel .fxf-ph,.fxf-spot.sel .fxf-plus b{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:380px){.fxf-spot{width:80px}.fxf-ph{width:52px;height:52px}.fxf-plus b{width:62px}}
+/* Mercado */
+.fxm-target{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:8px 10px;border:1.5px solid var(--navy-line);border-radius:10px;background:var(--navy-bg);color:var(--ink);font-size:14px;line-height:1.35}
+.fxm-target button{flex:0 0 auto;min-height:36px;border:1.5px solid var(--btn-edge);border-radius:999px;background:var(--btn-face);box-shadow:var(--btn-sh);color:var(--navy);font-family:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.fxm-search{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.fxm-reset{flex:0 0 auto;min-height:44px;border:0;background:none;color:var(--link);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 2px}
+.fxm-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.fxm-found{margin:12px 0 6px;font-size:14px;color:var(--muted)}
+.fxm-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.fxm-tabs button{flex:1 0 auto;min-width:46px;padding:0 8px;min-height:40px;border:1.5px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15.5px;cursor:pointer}
+.fxm-tabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.fxm-head,.fxm-row{display:grid;grid-template-columns:34px minmax(0,1fr) 38px 38px 60px;align-items:center;gap:4px}
+.fxm-head{margin-top:10px;padding:4px 0;border-bottom:1.5px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.fxm-head button{border:0;background:none;color:inherit;font-family:inherit;font-size:12px;font-weight:700;padding:6px 0;cursor:pointer;text-align:right;white-space:nowrap}
+.fxm-head button.on{color:var(--navy)}
+.fxm-hc{text-align:center}
+.fxm-row{padding:6px 0;border-bottom:1px solid var(--line)}
+.fxm-row.gone{opacity:.5}
+.fxm-add{justify-self:center;width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;border:1.5px solid var(--navy);border-radius:50%;background:var(--surface);color:var(--navy);font-size:21px;line-height:1;cursor:pointer}
+.fxm-add.on{border-color:var(--green);background:var(--green);color:#fff;font-size:16px;font-weight:700}
+.fxm-add.off{opacity:.3}
+.fxm-who{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;padding:2px 0;cursor:pointer}
+.fxm-sh{flex:0 0 32px;display:flex;flex-direction:column;align-items:center}
+.fxm-sh svg{width:30px;height:27px;display:block}
+.fxm-sh em{margin-top:-4px;padding:0 3px;border-radius:2px;background:var(--navy);color:#fff;font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:9.5px;line-height:1.35}
+.fxm-tx{min-width:0;display:flex;flex-direction:column}
+.fxm-nm{font-weight:700;font-size:14.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.fxm-mt{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxm-st{margin-left:4px;font-style:normal;font-size:12px}.fxm-st.ok{color:var(--green)}.fxm-st.q{color:var(--amber);font-weight:700}
+.fxm-n{text-align:right;font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.fxm-pr{font-weight:700;color:var(--navy)}
+.fxm-more{display:block;width:100%;min-height:44px;margin-top:10px;border:1.5px solid var(--btn-edge);border-radius:999px;background:var(--btn-face);box-shadow:var(--btn-sh);color:var(--navy);font-family:inherit;font-weight:700;cursor:pointer}
+@media(max-width:480px){.fxb-panel{padding:12px 10px}.fxm-head,.fxm-row{grid-template-columns:32px minmax(0,1fr) 32px 34px 54px;gap:3px}.fxm-n{font-size:11.5px}.fxm-nm{font-size:14px}.fxm-who{gap:6px}.fxm-sh{flex-basis:28px}.fxm-sh svg{width:27px;height:24px}select.fxm-in{font-size:14px;padding-left:10px;padding-right:28px;background-position:right 9px center}}
+.fxm-none{margin:14px 0;color:var(--muted);font-size:14px}
+/* Estrategia debajo del campo */
+#fxMine .fx-strat{margin:12px 0 0;box-shadow:var(--elev-1)}
+/* Ficha: botones cuando el jugador es tuyo */
+.fxp-btn{min-height:40px;border:1.5px solid rgba(255,255,255,.75);border-radius:10px;padding:0 12px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.fxp-btn.on{border-color:var(--pylon-action);background:var(--pylon-action)}
+/* Avisos flotantes */
+.fx-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:450;max-width:min(92vw,520px);padding:10px 14px;border-radius:10px;border-left:5px solid var(--pylon);background:var(--navy-dark);color:#fff;font-size:14.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
+.fx-toast.show{opacity:1;transform:translate(-50%,0)}
+.fx-toast.err{border-left-color:var(--red);background:var(--redtx)}
+@media(prefers-reduced-motion:reduce){.fx-toast{transition:none}}
 .fx-inj{display:inline-block;font-size:11px;font-weight:700;color:var(--white);background:var(--red);border-radius:4px;padding:1px 5px}
 .fx-picker{border:2px solid var(--navy);border-radius:12px;background:var(--surface);padding:12px;margin-top:10px}
 .fx-picker-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}
@@ -2125,9 +2221,11 @@ body:not([data-view="semana"]) .install-cta{display:none}
   <summary>¿Cómo se juega?</summary>
   <ul>
     <li>Cada semana eliges 8: <b>1 QB, 1 RB, 2 WR, 1 TE, 1 FLEX (otro RB, WR o TE), 1 pateador (K) y 1 defensa (DEF)</b>. Hasta la Semana 12 eran 7, sin FLEX, sin capitán y sin estrategia.</li>
-    <li><b>Capitán:</b> toca la <b>C</b> junto a un jugador de tu alineación. Sus puntos valen <b>×1.5</b>, pero cuesta <b>20% más</b> (uno de $10,000 cuesta $12,000 como capitán). Es opcional, solo puede haber uno y se cierra cuando empieza su partido. Si cambias a tu capitán por otro jugador, tienes que volver a elegir capitán.</li>
+    <li><b>Arma tu equipo en el campo:</b> toca el <b>+</b> de una posición y elige en el <b>Mercado de jugadores</b>, o toca el <b>+</b> de un jugador del mercado y entra a la primera posición libre que le toque (un RB va al RB y luego al FLEX). Toca a un jugador del campo para ver su ficha, cambiarlo, quitarlo o hacerlo capitán. <b>Autocompletar</b> llena las posiciones vacías con la mejor proyección que te alcance y <b>Vaciar</b> quita a los que todavía no juegan.</li>
+    <li>En el mercado, <b>Proy.</b> son los puntos que Sleeper le proyecta esta semana y <b>Prom.</b> sus puntos por partido en la temporada (Sleeper, PPR).</li>
+    <li><b>Capitán:</b> elígelo en <b>C · Elegir capitán</b> o tocándolo en el campo. Sus puntos valen <b>×1.5</b>, pero cuesta <b>20% más</b> (uno de $10,000 cuesta $12,000 como capitán). Es opcional, solo puede haber uno y se cierra cuando empieza su partido. Si cambias a tu capitán por otro jugador, tienes que volver a elegir capitán.</li>
     <li><b>Estrategia de la semana:</b> <b>Juego aéreo</b> (pases y recepciones ×1.5, carreras ×0.75), <b>Equilibrado</b> (todo ×1) o <b>Juego terrestre</b> (pases y recepciones ×0.75, carreras ×1.5). Se guarda antes del primer partido de la semana; si no eliges, juegas Equilibrado. Los balones perdidos (fumbles e intercepciones) valen lo mismo con las tres y no cambia al pateador ni a la defensa. La de los demás se ve cuando se cierra.</li>
-    <li><b>Toca el nombre</b> de cualquier jugador para ver sus estadísticas de la temporada y partido por partido. Para elegirlo usa el botón <b>Agregar</b>.</li>
+    <li><b>Toca el nombre</b> de cualquier jugador para ver sus estadísticas de la temporada y partido por partido.</li>
     <li>Tienes <b>$50,000</b> para tu alineación y no te puedes pasar: la base de datos rechaza cualquier alineación que cueste más.</li>
     <li><b>Precios:</b> salen de lo que Sleeper proyecta para cada jugador en la semana, comparado con el titular promedio de su posición. El primero que abre el fantasy en la semana los calcula y quedan fijos para todos. Una alineación con las estrellas de cada posición cuesta como $80,000, así que tienes que combinar estrellas con jugadores baratos.</li>
     <li>Los lesionados que Sleeper marca fuera o en IR no aparecen; los que están en duda salen con la etiqueta DUDA.</li>
@@ -2148,13 +2246,32 @@ body:not([data-view="semana"]) .install-cta{display:none}
     <button type="button" data-fxtab="season" aria-pressed="false">Tabla general</button>
   </div>
   <section id="fxMine">
-    <div class="fx-budget" id="fxBudget"></div>
-    <div class="fx-strat" id="fxStrat" hidden></div>
-    <div class="fx-slots" id="fxSlots"></div>
-    <div class="fx-picker" id="fxPicker" hidden>
-      <div class="fx-picker-top"><b id="fxPickTitle">Elige</b><button type="button" class="fx-x" id="fxPickClose" aria-label="Cerrar">✕</button></div>
-      <input type="search" id="fxSearch" class="fx-search" placeholder="Buscar jugador o equipo (ej. Allen, KC)" autocomplete="off">
-      <div class="fx-plist" id="fxPList"></div>
+    <div class="fxb">
+      <div class="fxb-squad">
+        <div class="fxb-panel">
+          <div class="fxs-top"><h3 class="fxb-h">Tu equipo</h3><span class="fxs-pts" id="fxPts"></span></div>
+          <div class="fxs-bars" id="fxBudget"></div>
+          <label class="fxs-cap" id="fxCapBox"><span class="fxs-c" aria-hidden="true">C</span><select id="fxCapSel" aria-label="Capitán"></select></label>
+          <div class="fxs-tools" id="fxTools"><button type="button" class="fxs-tool" id="fxAuto">⚡ Autocompletar</button><button type="button" class="fxs-tool" id="fxClear">⊗ Vaciar</button></div>
+          <div class="fxf" id="fxField"></div>
+        </div>
+        <div class="fx-strat" id="fxStrat" hidden></div>
+      </div>
+      <div class="fxb-market fxb-panel" id="fxMarket">
+        <h3 class="fxb-h">Mercado de jugadores</h3>
+        <div class="fxm-target" id="fxTarget" hidden></div>
+        <div class="fxm-search"><input type="search" id="fxSearch" class="fxm-in" placeholder="Buscar jugador o equipo" autocomplete="off"><button type="button" class="fxm-reset" id="fxReset">⊗ Reiniciar filtros</button></div>
+        <select id="fxfTeam" class="fxm-in" aria-label="Equipo"></select>
+        <div class="fxm-two"><select id="fxfMax" class="fxm-in" aria-label="Precio máximo"></select><select id="fxfAvail" class="fxm-in" aria-label="Disponibilidad">
+          <option value="">Disponibilidad</option><option value="open">Por jugar</option><option value="ok">Por jugar y sanos</option><option value="can">Puedo agregar</option></select></div>
+        <div class="fxm-two"><select id="fxfSort" class="fxm-in" aria-label="Ordenar">
+          <option value="s-">Más caros</option><option value="s+">Más baratos</option><option value="a-">Más proyección</option><option value="avg-">Mejor promedio</option><option value="n+">Nombre (A-Z)</option></select>
+          <select id="fxfDay" class="fxm-in" aria-label="Día"></select></div>
+        <div class="fxm-found" id="fxFound"></div>
+        <div class="fxm-tabs" id="fxPosTabs" role="group" aria-label="Posición"></div>
+        <div class="fxm-head" id="fxMHead"></div>
+        <div class="fxm-list" id="fxPList"></div>
+      </div>
     </div>
   </section>
   <section id="fxWeek" hidden>
@@ -3427,11 +3544,21 @@ body:not([data-view="semana"]) .install-cta{display:none}
   var INJ={'Questionable':'DUDA','Doubtful':'DUDOSO'};
   var db=null, me=null, role=null, started=false, timer=null, busy=false;
   var W=null, KEY='', pool=null, mine={}, picks={}, stat={}, live={}, parts={}, lines={}, results=[], strat={}, K0=0;
-  var tab='mine', openSlot=null, expanded=null;
+  var tab='mine', openSlot=null, expanded=null;   /* openSlot: la posición del campo que estás llenando o cambiando */
+  /* Filtros del mercado */
+  var FLT0={q:'',pos:'ALL',team:'',day:'',max:'',avail:'',sort:'s',dir:-1}, flt=JSON.parse(JSON.stringify(FLT0)), MORE=120;
+  var SEAS={}, seasLoaded=false;   /* promedio y total de la temporada (Sleeper) */
   var msgEl=$('fxMsg'), loginBtn=$('fxLogin'), main=$('fxMain');
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  function say(t,err){msgEl.textContent=t||'';msgEl.hidden=!t;msgEl.className='fx-msg'+(err?' err':'')}
+  function say(t,err){msgEl.textContent=t||'';msgEl.hidden=!t;msgEl.className='fx-msg'+(err?' err':'');toast(t,err)}
+  /* Aviso flotante (abajo de la pantalla) para que se vea aunque estés en el mercado */
+  var toastEl=null, toastT=0;
+  function toast(t,err){
+    if(!t||main.hidden||!visible()) return;
+    if(!toastEl){toastEl=document.createElement('div');toastEl.className='fx-toast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite');document.body.appendChild(toastEl)}
+    toastEl.textContent=t; toastEl.className='fx-toast show'+(err?' err':''); clearTimeout(toastT);
+    toastT=setTimeout(function(){toastEl.className='fx-toast'+(err?' err':'')},err?4500:2800)}
   function money(n){return '$'+Math.round(n).toLocaleString('en-US')}
   function pts(n){return (Math.round(n*10)/10).toFixed(1)}
   function ab(x){x=String(x||'').toUpperCase();return x==='WSH'?'WAS':x==='LA'?'LAR':x==='JAC'?'JAX':x}
@@ -3602,8 +3729,8 @@ body:not([data-view="semana"]) .install-cta{display:none}
     openSlot=null; render();
     var op=pid?ref.set(pickDoc(slot,pid,false)):ref.set(emptyDoc(slot));
     op.then(function(){
-      say((pid?'Guardado: '+pool[pid].n+' en '+slotLabel(slot)+'.':'Quitaste al jugador de '+slotLabel(slot)+'.')+(wasCap?' Ya no tienes capitán: elige otro.':''));
-      return db.collection('fantasy_status').doc(KEY+'_'+me).set({member:me,key:KEY,n:count(mine),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(loadStatus,function(){})
+      say((pid?'Guardado: '+pool[pid].n+' en '+slotLabel(slot)+'.':'Quitaste a '+(prev&&pool[prev]?pool[prev].n:'tu jugador')+' de '+slotLabel(slot)+'.')+(wasCap?' Ya no tienes capitán: elige otro.':''));
+      return saveStatus();
     },function(e){
       if(prev) mine[slot]=prev; else delete mine[slot];
       if(wasCap) mine._c=slot;
@@ -3612,6 +3739,117 @@ body:not([data-view="semana"]) .install-cta{display:none}
   }
   /* Capitán: tocar la C de un jugador lo hace capitán (o le quita el gafete si ya lo era).
      Primero se le quita al capitán anterior y luego se le pone al nuevo: la base de datos solo deja tener uno. */
+  function saveStatus(){
+    return db.collection('fantasy_status').doc(KEY+'_'+me).set({member:me,key:KEY,n:count(mine),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).then(loadStatus,function(){})
+  }
+  /* ---------- Armar desde el mercado ---------- */
+  function slotIn(lu,id){for(var i=0;i<SLOTS.length;i++)if(lu[SLOTS[i][0]]===id)return SLOTS[i][0];return null}
+  /* A qué posición entra un jugador: la que elegiste en el campo, o la primera vacía donde cabe (un RB va al RB y luego al FLEX). */
+  function autoSlot(id){var p=pool[id]; if(!p) return null;
+    if(openSlot){var s=slotOf(openSlot); return s&&fits(s,p.pos)?openSlot:null}
+    for(var i=0;i<SLOTS.length;i++)if(fits(SLOTS[i],p.pos)&&!mine[SLOTS[i][0]])return SLOTS[i][0];
+    return null}
+  function fullLabel(s){return typeof s[2]==='string'?s[1]:s[1]+' ('+s[2].slice(0,-1).join(', ')+' o '+s[2][s[2].length-1]+')'}
+  /* Por qué no se puede agregar a un jugador ('' = sí se puede). */
+  function whyNot(id){
+    var p=pool[id]; if(!p) return 'Jugador no disponible';
+    var mineSl=slotIn(mine,id); if(mineSl) return mineSl===openSlot?'Ya lo tienes en esta posición':'Ya está en tu alineación';
+    if(p.k<=Date.now()) return 'Su partido ya empezó';
+    var sl=autoSlot(id);
+    if(!sl){
+      if(openSlot) return 'No es '+fullLabel(slotOf(openSlot)).replace(/^FLEX \((.*)\)$/,'$1');
+      var ls=[]; SLOTS.forEach(function(s){if(fits(s,p.pos)&&ls.indexOf(s[1])<0)ls.push(s[1])});
+      return 'Ya llenaste '+ls.join(' y ')+': toca a uno en el campo para cambiarlo';
+    }
+    var budget=CAP-spent(mine)+cost(mine,sl), maxPick=budget-reserveFor(sl);
+    return p.s>budget?'No te alcanza':p.s>maxPick?'Te dejaría sin dinero para llenar las demás posiciones':'';
+  }
+  function addPlayer(id){
+    if(busy) return;
+    if(role==='viewer'){say('Tu cuenta es solo para ver: no puedes armar alineación.',true);return}
+    var why=whyNot(id); if(why){say(why,true);return}
+    var back=!!openSlot; setSlot(autoSlot(id),id);
+    if(back) showField();
+  }
+  function removePlayer(id){
+    if(busy) return;
+    var sl=slotIn(mine,id); if(!sl) return;
+    if(pool[id]&&pool[id].k<=Date.now()){say('Ese jugador ya está cerrado: su partido ya empezó.',true);return}
+    setSlot(sl,null);
+  }
+  /* Tocar el + de una posición del campo (o "Cambiar" en la ficha): el mercado muestra solo lo que cabe ahí. */
+  function selectTarget(sl){
+    var s=slotOf(sl); if(!s||role==='viewer') return;
+    var p=pool[mine[sl]]; if(p&&p.k<=Date.now()){say('Ese jugador ya está cerrado: su partido ya empezó.',true);return}
+    openSlot=openSlot===sl?null:sl;
+    if(openSlot){flt.pos=typeof s[2]==='string'?s[2]:'FLEX';MORE=120}
+    render();
+    if(openSlot){var m=$('fxMarket'),r=m.getBoundingClientRect(); if(r.top>window.innerHeight*0.55||r.bottom<80) m.scrollIntoView({behavior:'smooth',block:'start'})}
+  }
+  function showField(){var f=$('fxField'); if(!f) return; var r=f.getBoundingClientRect(); if(r.bottom<60||r.top>window.innerHeight-60) f.scrollIntoView({behavior:'smooth',block:'center'})}
+  /* Autocompletar: llena las posiciones vacías con la mejor proyección que alcance (no toca a los que ya tienes).
+     Empieza con lo más barato y va subiendo de nivel mientras alcance el dinero; se prueba de dos formas y se queda la mejor. */
+  function bestFill(empty,left,used0){
+    var now=Date.now(), cand={};
+    empty.forEach(function(sl){var s=slotOf(sl);cand[sl]=Object.keys(pool).filter(function(id){var p=pool[id];return fits(s,p.pos)&&p.k>now&&!used0[id]&&p.i!=='Doubtful'})
+      .sort(function(a,b){return pool[a].s-pool[b].s||pool[b].a-pool[a].a})});
+    var base=function(){var pick={},used=JSON.parse(JSON.stringify(used0)),c=0;
+      for(var i=0;i<empty.length;i++){var sl=empty[i],id=cand[sl].filter(function(x){return !used[x]})[0];if(!id)return null;pick[sl]=id;used[id]=1;c+=pool[id].s}
+      return {pick:pick,used:used,money:left-c}};
+    var run=function(byRatio){var st=base(); if(!st||st.money<0) return st;
+      for(var g=0;g<300;g++){var best=null;
+        empty.forEach(function(sl){var cur=st.pick[sl];cand[sl].forEach(function(id){if(st.used[id])return;
+          var dp=pool[id].a-pool[cur].a, dc=pool[id].s-pool[cur].s; if(dp<=0||dc>st.money)return;
+          var sc=byRatio?(dc<=0?1e9+dp:dp/dc):dp; if(!best||sc>best.sc)best={sl:sl,id:id,sc:sc,dc:dc}})});
+        if(!best)break; delete st.used[st.pick[best.sl]]; st.used[best.id]=1; st.pick[best.sl]=best.id; st.money-=best.dc}
+      return st};
+    var tot=function(st){var t=0;Object.keys(st.pick).forEach(function(sl){t+=pool[st.pick[sl]].a});return t};
+    var a=run(true), b=run(false); if(!a) return null; if(a.money<0) return a;
+    return tot(b)>tot(a)?b:a;
+  }
+  function autoFill(){
+    if(busy||role==='viewer') return;
+    var empty=SLOTS.filter(function(s){return !mine[s[0]]}).map(function(s){return s[0]});
+    if(!empty.length){say('Tu alineación ya está completa.');return}
+    var used={}; SLOTS.forEach(function(s){if(mine[s[0]])used[mine[s[0]]]=1});
+    /* Si todavía no tienes capitán, deja lo que cuesta hacer capitán al de mejor proyección. */
+    var st=null, keep=0, now=Date.now();
+    for(var it=0;it<5;it++){var t=bestFill(empty,CAP-spent(mine)-keep,used); if(!t||t.money<0) break; st=t;
+      if(!V4||mine._c) break;
+      var top=null; SLOTS.forEach(function(s){var id=t.pick[s[0]]||mine[s[0]], p=pool[id]; if(p&&p.k>now&&(!top||p.a>pool[top].a))top=id});
+      var need=top?capPrice(pool[top].s)-pool[top].s:0; if(t.money+keep>=need) break; keep=need; st=null}
+    if(!st) st=bestFill(empty,CAP-spent(mine),used);
+    if(!st){say('Ya no quedan jugadores disponibles para llenar tus posiciones vacías.',true);return}
+    if(st.money<0){say('No te alcanza para llenar las posiciones vacías: cambia a alguien por uno más barato.',true);return}
+    busy=true; openSlot=null; render(); say('Autocompletando…');
+    var n=0, chain=Promise.resolve();
+    /* Uno por uno: las reglas revisan el presupuesto con las demás posiciones. */
+    empty.forEach(function(sl){chain=chain.then(function(){return pickRef(me,sl).set(pickDoc(sl,st.pick[sl],false)).then(function(){mine[sl]=st.pick[sl];n++;render()})})});
+    chain.then(function(){say('Listo: se agregaron '+n+(n===1?' jugador':' jugadores')+'.'+(V4&&!mine._c&&CAP-spent(mine)>0?' Te quedan '+money(CAP-spent(mine))+' para elegir capitán.':'')+' Toca a cualquiera en el campo para cambiarlo.')},
+      function(e){say((n?'Se agregaron '+n+', pero no se pudo guardar el resto: ':'No se pudo guardar: ')+(denied(e)?'el partido ya empezó o te pasas del presupuesto.':'revisa tu conexión e inténtalo de nuevo.'),true)})
+      .then(function(){busy=false;render();return saveStatus()}).then(render)
+  }
+  /* Vaciar: quita a todos los que todavía no juegan. */
+  function clearAll(){
+    if(busy||role==='viewer') return;
+    var now=Date.now(), list=SLOTS.filter(function(s){var p=pool[mine[s[0]]];return mine[s[0]]&&!(p&&p.k<=now)}).map(function(s){return s[0]});
+    if(!list.length){say('No hay jugadores que puedas quitar.');return}
+    if(!window.confirm('¿Quitar a '+list.length+(list.length===1?' jugador':' jugadores')+' de tu alineación? Los que ya jugaron se quedan.')) return;
+    busy=true; openSlot=null; render();
+    var n=0, chain=Promise.resolve();
+    list.forEach(function(sl){chain=chain.then(function(){return pickRef(me,sl).set(emptyDoc(sl)).then(function(){delete mine[sl];if(mine._c===sl)delete mine._c;n++;render()})})});
+    chain.then(function(){say('Listo: quitaste a '+n+(n===1?' jugador.':' jugadores.'))},function(){say('No se pudo quitar a todos. Revisa tu conexión e inténtalo de nuevo.',true)})
+      .then(function(){busy=false;render();return saveStatus()}).then(render)
+  }
+  /* Promedio y total de la temporada de cada jugador (una sola consulta a Sleeper; se guarda 6 horas). */
+  function loadSeason(){
+    if(seasLoaded) return Promise.resolve(); seasLoaded=true;
+    var ck='fx_seas_'+KEY;
+    try{var c=JSON.parse(localStorage.getItem(ck)||'null'); if(c&&Date.now()-c.t<216e5){SEAS=c.m;return Promise.resolve()}}catch(e){}
+    return getJ(SL+'stats/nfl/regular/'+W.season).then(function(st){var m={};
+      Object.keys(pool).forEach(function(id){var x=st&&st[id]; if(x&&x.gp>0&&x.pts_ppr!=null)m[id]=[Math.round(x.pts_ppr/x.gp*10)/10,Math.round(x.pts_ppr*10)/10]});
+      SEAS=m; try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),m:m}))}catch(e){}},function(){seasLoaded=false})
+  }
   function setCaptain(slot){
     if(busy||!V4) return;
     var now=Date.now(), old=mine._c||null, pid=mine[slot], p=pid&&pool[pid];
@@ -3711,7 +3949,10 @@ body:not([data-view="semana"]) .install-cta{display:none}
         if(t.closest('[data-fx-close]')){closeInfo();return}
         var tb=t.closest('[data-fxp-tab]'); if(tb){infoTab=tb.getAttribute('data-fxp-tab');renderInfo();return}
         var inf=t.closest('[data-fx-info]'); if(inf){showInfo(inf.getAttribute('data-fx-info'));return}
-        var a=t.closest('[data-fx-pick]'); if(a&&!a.disabled){var pid=a.getAttribute('data-fx-pick');closeInfo();setSlot(openSlot,pid)}});
+        var a=t.closest('[data-fx-pick]'); if(a&&!a.disabled){var pid=a.getAttribute('data-fx-pick');closeInfo();addPlayer(pid);return}
+        a=t.closest('[data-fxs-change]'); if(a){closeInfo();selectTarget(a.getAttribute('data-fxs-change'));return}
+        a=t.closest('[data-fxs-rm]'); if(a){closeInfo();removePlayer(a.getAttribute('data-fxs-rm'));return}
+        a=t.closest('[data-fxs-cap]'); if(a){closeInfo();setCaptain(a.getAttribute('data-fxs-cap'));return}});
       document.addEventListener('keydown',function(e){if(e.key==='Escape'&&infoId)closeInfo()});
     }
     sheet.hidden=false; document.body.classList.add('fx-noscroll'); $('fxSheetBox').scrollTop=0;
@@ -3731,13 +3972,20 @@ body:not([data-view="semana"]) .install-cta{display:none}
 
   /* Encabezado: foto, nombre, edad, altura, peso y experiencia */
   function hero(id){
-    var p=pool[id], x=PLV[id]||null, tm=TEAMS[p.t]||[p.t,'#013369'], nm=names(id), why=openSlot?whyNot(id):null;
+    var p=pool[id], x=PLV[id]||null, tm=TEAMS[p.t]||[p.t,'#013369'], nm=names(id);
     var bio=p.pos==='DEF'?'<div class="fxp-bio"><div><span>PARTIDO</span><b>'+(p.at?'@ ':'vs ')+esc(p.o)+'</b></div><div><span>PROY.</span><b>'+pts(p.a)+'</b></div></div>':
       '<div class="fxp-bio"><div><span>EDAD</span><b>'+(x&&age(x.birth_date)||'–')+'</b></div><div><span>ALTURA</span><b>'+(x&&height(x.height)||'–')+'</b></div>'+
       '<div><span>PESO</span><b>'+(x&&x.weight?esc(x.weight)+'<small> lb</small>':'–')+'</b></div><div><span>EXP.</span><b>'+(x&&x.years_exp!=null?esc(x.years_exp):'–')+'</b></div></div>';
-    var act=why?'<div class="fxp-act"><span class="fxp-price">'+money(p.s)+'</span><span class="fxp-why">'+esc(why)+'</span></div>':
-      why===''?'<div class="fxp-act"><button type="button" class="fxp-add" data-fx-pick="'+id+'" aria-label="Agregar a '+esc(slotLabel(openSlot))+' por '+money(p.s)+'">Agregar · '+money(p.s)+'</button></div>':
-      '<div class="fxp-act"><span class="fxp-price">'+money(p.s)+'</span><span class="fxp-why">precio esta semana</span></div>';
+    var act, mySl=slotIn(mine,id), locked=p.k<=Date.now();
+    if(mySl){var isC=V4&&mine._c===mySl;
+      act='<div class="fxp-act"><span class="fxp-price">'+money(cost(mine,mySl))+'</span>'+
+        (locked||role==='viewer'?'<span class="fxp-why">En tu '+esc(slotLabel(mySl))+(isC?' · capitán':'')+(locked?' · su partido ya empezó':'')+'</span>':
+        '<button type="button" class="fxp-btn" data-fxs-change="'+mySl+'">Cambiar</button><button type="button" class="fxp-btn" data-fxs-rm="'+id+'">Quitar</button>'+
+        (V4?'<button type="button" class="fxp-btn'+(isC?' on':'')+'" data-fxs-cap="'+mySl+'">'+(isC?'Quitar capitán':'Capitán ×1.5')+'</button>':''))+'</div>';
+    } else {var why=role==='viewer'?null:whyNot(id), to=why===''?autoSlot(id):null;
+      act=why===''?'<div class="fxp-act"><button type="button" class="fxp-add" data-fx-pick="'+id+'" aria-label="Agregar a '+esc(slotLabel(to))+' por '+money(p.s)+'">Agregar a '+esc(slotLabel(to))+' · '+money(p.s)+'</button></div>':
+        '<div class="fxp-act"><span class="fxp-price">'+money(p.s)+'</span><span class="fxp-why">'+esc(why||'precio esta semana')+'</span></div>';
+    }
     return '<div class="fxp-hero" style="--tc:'+tm[1]+'">'+(logo(p.t)?'<img class="fxp-wm" src="'+logo(p.t)+'" alt="">':'')+
       '<div class="fxp-ph'+(p.pos==='DEF'?' def':'')+'"><img src="'+photo(id,p)+'" alt="" onerror="this.style.visibility=\'hidden\'"></div>'+
       '<div class="fxp-id"><div class="fxp-first">'+esc(nm[0])+'</div><div class="fxp-last">'+esc(nm[1])+'</div>'+bio+act+'</div>'+
@@ -3870,52 +4118,106 @@ body:not([data-view="semana"]) .install-cta{display:none}
           '<span>Pases y recep. <em>×'+x.a+'</em></span><span>Carreras <em>×'+x.r+'</em></span></button>'}).join('')+'</div>'+
       '<p class="fx-note">Los balones perdidos (fumbles e intercepciones) valen lo mismo con las tres. No cambia al pateador ni a la defensa.'+(lock?'':' Si no eliges, juegas Equilibrado.')+'</p>';
   }
+  var JERSEY='M13 2 6.5 4.6 1 12.4l6 4.4 2-2.6V34h22V14.2l2 2.6 6-4.4-5.5-7.8L27 2c-1.6 3.6-12.4 3.6-14 0Z';
+  function shirt(color,line){return '<svg viewBox="0 0 40 36" aria-hidden="true"><path d="'+JERSEY+'" fill="'+color+'" stroke="'+(line||'rgba(255,255,255,.6)')+'" stroke-width="1.2"/></svg>'}
+  function tcolor(t){return (TEAMS[t]||[0,'#59616a'])[1]}
   function renderMine(){
-    var now=Date.now(), used=spent(mine), left=CAP-used, n=count(mine);
-    var capHint=V4&&role!=='viewer'&&n>0&&!mine._c&&SLOTS.some(function(s){var q=pool[mine[s[0]]];return q&&q.k>now});
-    $('fxBudget').innerHTML='<div class="fx-budget-row"><span>Gastado '+money(used)+' de '+money(CAP)+'</span><span class="'+(left<0?'over':'left')+'">Te quedan '+money(left)+'</span></div>'+
-      '<div class="fx-bar"><i style="width:'+Math.min(100,used/CAP*100)+'%"></i></div>'+
-      (n<SLOTS.length&&n>0?'<div class="fx-total">Te quedan '+money(left)+' para '+(SLOTS.length-n)+(SLOTS.length-n===1?' posición':' posiciones')+' · promedio '+money(Math.floor(left/(SLOTS.length-n)/100)*100)+' cada una</div>':'')+
-      '<div class="fx-total">'+n+' de '+SLOTS.length+' jugadores · <b>'+pts(lineupPts(mine,me))+' pts</b> esta semana'+(n<SLOTS.length?' · <span style="color:var(--red)">te faltan '+(SLOTS.length-n)+'</span>':'')+'</div>'+
-      (capHint?'<div class="fx-total fx-cap-hint">Elige a tu <b>capitán</b> con la <span class="fx-cap on" aria-hidden="true">C</span>: sus puntos valen ×1.5 y cuesta 20% más.</div>':'');
-    renderStrat();
-    var canPlay=role!=='viewer', st=stratOf(me);
-    $('fxSlots').innerHTML=SLOTS.map(function(s){
-      var pid=mine[s[0]], p=pid&&pool[pid], locked=p&&p.k<=now, isCap=!!(V4&&p&&mine._c===s[0]);
-      var btn=!canPlay?'':locked?'<span class="fx-meta">🔒 Cerrado</span>':
-        (p?'<button type="button" class="fx-btn" data-fx-open="'+s[0]+'">Cambiar</button>':'<button type="button" class="fx-btn main" data-fx-open="'+s[0]+'">Elegir</button>');
-      var cap=!V4||!p?'':(locked||!canPlay)?(isCap?'<span class="fx-cap on" title="Capitán">C</span>':''):
-        '<button type="button" class="fx-cap'+(isCap?' on':'')+'" data-fx-cap="'+s[0]+'" aria-pressed="'+isCap+'" aria-label="'+(isCap?'Quitar de capitán a ':'Hacer capitán a ')+esc(p.n)+'">C</button>';
-      return '<div class="fx-slot'+(p?'':' empty')+(locked?' locked':'')+(isCap?' cap':'')+'"><span class="fx-pos">'+s[1]+(typeof s[2]!=='string'?'<small>'+s[2].join(' ')+'</small>':'')+'</span>'+
-        (p?'<button type="button" class="fx-info fx-who" data-fx-info="'+pid+'" aria-label="Ver estadísticas de '+esc(p.n)+'">'+playerLine(pid,true,cost(mine,s[0]),isCap)+'</button>':'<div class="fx-who"><div class="fx-meta">Sin jugador</div></div>')+
-        (locked?'<span class="fx-pts">'+pts(ptsOf(pid,st,isCap))+'</span>':'')+cap+btn+'</div>'
-    }).join('');
-    renderPicker();
+    var now=Date.now(), used=spent(mine), left=CAP-used, n=count(mine), canPlay=role!=='viewer';
+    var on=SLOTS.some(function(s){var p=pool[mine[s[0]]];return p&&p.k<=now});
+    $('fxPts').textContent=on?pts(lineupPts(mine,me))+' pts':'';
+    $('fxBudget').innerHTML='<div class="fxs-bar"><div class="fxs-bt"><b class="'+(left<0?'over':'')+'">'+money(left)+'</b> / '+money(CAP)+'</div><i><span style="width:'+Math.max(0,Math.min(100,left/CAP*100))+'%"></span></i><small>Te quedan</small></div>'+
+      '<div class="fxs-bar"><div class="fxs-bt"><b>'+n+'</b> / '+SLOTS.length+'</div><i><span style="width:'+n/SLOTS.length*100+'%"></span></i><small>Jugadores elegidos</small></div>'+
+      (n<SLOTS.length&&n>0?'<div class="fxs-avg">Te quedan '+money(left)+' para '+(SLOTS.length-n)+(SLOTS.length-n===1?' posición':' posiciones')+' · promedio '+money(Math.floor(left/(SLOTS.length-n)/100)*100)+' cada una</div>':'');
+    renderCapSel();
+    $('fxTools').hidden=!canPlay; $('fxAuto').disabled=busy||n>=SLOTS.length; $('fxClear').disabled=busy||!n;
+    renderField(); renderStrat(); renderMarket();
   }
-  /* Por qué no se puede agregar a un jugador en la posición abierta ('' = sí se puede). */
-  function whyNot(id){
-    if(!openSlot||!pool[id]) return 'Abre una posición para agregarlo';
-    var s=slotOf(openSlot); if(!s) return 'Abre una posición para agregarlo';
-    var p=pool[id], cur=mine[openSlot], budget=CAP-spent(mine)+cost(mine,openSlot), maxPick=budget-reserveFor(openSlot), taken={};
-    SLOTS.forEach(function(x){if(x[0]!==openSlot&&mine[x[0]])taken[mine[x[0]]]=1});
-    return !fits(s,p.pos)?'No es '+(typeof s[2]==='string'?s[1]:s[2].slice(0,-1).join(', ')+' ni '+s[2][s[2].length-1]):id===cur?'Ya lo tienes en esta posición':taken[id]?'Ya está en tu alineación':p.k<=Date.now()?'Su partido ya empezó':
-      p.s>budget?'No te alcanza':p.s>maxPick?'Te dejaría sin dinero para llenar las demás posiciones':'';
+  /* Capitán: lista con los jugadores de tu alineación */
+  function renderCapSel(){
+    var sel=$('fxCapSel'), box=$('fxCapBox'); box.hidden=!V4; if(!V4) return;
+    var now=Date.now(), c=mine._c, cp=c&&pool[mine[c]], cLock=!!(cp&&cp.k<=now);
+    var h='<option value="">'+(c?'Sin capitán':'Elegir capitán (sus puntos ×1.5)')+'</option>';
+    SLOTS.forEach(function(s){var pid=mine[s[0]], p=pid&&pool[pid]; if(!p) return;
+      h+='<option value="'+s[0]+'"'+(c===s[0]?' selected':'')+(p.k<=now&&c!==s[0]?' disabled':'')+'>'+esc(s[1]+' · '+p.n+' · '+money(c===s[0]?capPrice(p.s):p.s)+(c===s[0]?'':' → '+money(capPrice(p.s))))+'</option>'});
+    sel.innerHTML=h; sel.value=c||''; sel.disabled=cLock||role==='viewer'||busy;
   }
-  function renderPicker(){
-    var box=$('fxPicker'); if(!openSlot){box.hidden=true;return}
-    box.hidden=false;
-    var s=slotOf(openSlot); if(!s){openSlot=null;box.hidden=true;return}
-    var cur=mine[openSlot], now=Date.now(), budget=CAP-spent(mine)+cost(mine,openSlot), maxPick=budget-reserveFor(openSlot);
-    $('fxPickTitle').textContent='Elige tu '+(typeof s[2]==='string'?s[1]:s[1]+' ('+s[2].slice(0,-1).join(', ')+' o '+s[2][s[2].length-1]+')')+' · puedes gastar hasta '+money(Math.max(0,maxPick));
-    var q=($('fxSearch').value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
-    var list=Object.keys(pool).filter(function(id){var p=pool[id];if(!fits(s,p.pos))return false;
-      if(!q)return true; var h=(p.n+' '+p.t+' '+p.o).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); return h.indexOf(q)>=0});
-    list.sort(function(a,b){return pool[b].s-pool[a].s||pool[b].a-pool[a].a});
-    var html=(cur?'<button type="button" class="fx-btn" data-fx-pick="" style="margin-bottom:6px">Quitar a '+esc(pool[cur]?pool[cur].n:'jugador')+'</button>':'')+
-      list.slice(0,150).map(function(id){var p=pool[id], why=whyNot(id);
-        return '<div class="fx-prow"><button type="button" class="fx-info" data-fx-info="'+id+'" aria-label="Ver estadísticas de '+esc(p.n)+'"><div class="fx-who">'+playerLine(id)+(why?'<div class="fx-meta" style="color:var(--red)">'+why+'</div>':'')+'</div></button>'+
-          '<div class="fx-buy"><span class="fx-sal">'+money(p.s)+'</span><button type="button" class="fx-btn main fx-add" data-fx-pick="'+id+'"'+(why?' disabled':'')+'>Agregar</button></div></div>'}).join('');
-    $('fxPList').innerHTML=html||'<p class="fx-note">No hay jugadores con esa búsqueda.</p>';
+  /* Campo: 3 WR/TE arriba (línea), QB, RB y FLEX atrás, y abajo pateador y defensa */
+  var FORM=[['WR1','TE','WR2'],['QB'],['RB','FLEX'],['K','DEF']];
+  function renderField(){
+    var now=Date.now(), st=stratOf(me), canPlay=role!=='viewer';
+    var empty=shirt('rgba(255,255,255,.16)','rgba(255,255,255,.6)');
+    var spot=function(sl){var s=slotOf(sl), pid=mine[sl], p=pid&&pool[pid], sel=openSlot===sl;
+      if(!p) return '<div class="fxf-spot'+(sel?' sel':'')+'">'+(canPlay?'<button type="button" class="fxf-plus" data-fx-target="'+sl+'" aria-label="Elegir '+esc(fullLabel(s))+'"><span class="fxf-empty">'+empty+'</span><b>+</b></button>':'<span class="fxf-empty">'+empty+'</span>')+
+        '<span class="fxf-lbl">'+esc(s[1])+(typeof s[2]!=='string'?' <small>'+s[2].join('·')+'</small>':'')+'</span></div>';
+      var locked=p.k<=now, isCap=V4&&mine._c===sl, nm=p.pos==='DEF'?(TEAMS[p.t]||[p.t])[0]:names(pid)[1];
+      return '<div class="fxf-spot'+(locked?' locked':'')+(isCap?' cap':'')+(sel?' sel':'')+'" style="--tc:'+tcolor(p.t)+'">'+
+        '<button type="button" class="fxf-card" data-fx-card="'+sl+'" aria-label="'+esc(s[1]+': '+p.n+(isCap?', capitán':''))+'">'+
+        '<span class="fxf-ph'+(p.pos==='DEF'?' def':'')+'"><img src="'+photo(pid,p)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></span>'+
+        (isCap?'<i class="fxf-c">C</i>':'')+(locked?'<i class="fxf-lock" aria-hidden="true">🔒</i>':'')+
+        '<span class="fxf-nm">'+esc(nm)+'</span><span class="fxf-sub">'+esc(s[1])+' '+(locked?pts(ptsOf(pid,st,isCap))+' pts':money(cost(mine,sl)))+'</span></button></div>'};
+    var rows=FORM.map(function(r){return r.filter(function(id){return slotOf(id)})}).filter(function(r){return r.length});
+    $('fxField').innerHTML='<div class="fxf-turf" aria-hidden="true"><i class="fxf-hash"></i><i class="fxf-ez top"></i><i class="fxf-ez bot"></i></div>'+
+      '<div class="fxf-spots">'+rows.map(function(r){return '<div class="fxf-row">'+r.map(spot).join('')+'</div>'}).join('')+'</div>';
+  }
+  /* ---------- Mercado de jugadores ---------- */
+  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+  function dayOf(ms){try{return new Date(ms).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',weekday:'long'})}catch(e){return ''}}
+  function maxFit(){return openSlot?CAP-spent(mine)+cost(mine,openSlot)-reserveFor(openSlot):CAP-spent(mine)}
+  function fillSelects(){
+    var tm=$('fxfTeam');
+    if(!tm.options.length||tm.getAttribute('data-wk')!==KEY){
+      var ts={}; Object.keys(pool).forEach(function(id){ts[pool[id].t]=1});
+      tm.innerHTML='<option value="">Todos los equipos</option>'+Object.keys(ts).sort(function(a,b){return ((TEAMS[a]||[a])[0]).localeCompare((TEAMS[b]||[b])[0])})
+        .map(function(t){return '<option value="'+t+'">'+esc((TEAMS[t]||[t])[0]+' ('+t+')')+'</option>'}).join('');
+      var ds=[]; W.events.slice().sort(function(a,b){return a.k-b.k}).forEach(function(g){var d=dayOf(g.k);if(d&&ds.indexOf(d)<0)ds.push(d)});
+      $('fxfDay').innerHTML='<option value="">Todos los días</option>'+ds.map(function(d){return '<option value="'+d+'">'+d.charAt(0).toUpperCase()+d.slice(1)+'</option>'}).join('');
+      tm.setAttribute('data-wk',KEY);
+    }
+    var mx=[15000,12000,10000,8000,6000,4000], fit=Math.max(0,maxFit());
+    $('fxfMax').innerHTML='<option value="">Precio máx.</option><option value="fit">Me alcanza ('+money(fit)+')</option>'+mx.map(function(v){return '<option value="'+v+'">Hasta '+money(v)+'</option>'}).join('');
+    tm.value=flt.team; $('fxfDay').value=flt.day; $('fxfMax').value=String(flt.max); $('fxfAvail').value=flt.avail; $('fxfSort').value=flt.sort+(flt.dir<0?'-':'+');
+    if($('fxfSort').selectedIndex<0) $('fxfSort').value='s-';
+  }
+  function marketList(){
+    var now=Date.now(), q=norm(flt.q), mx=flt.max==='fit'?maxFit():+flt.max||0;
+    var lst=Object.keys(pool).filter(function(id){var p=pool[id];
+      if(flt.pos!=='ALL'&&(flt.pos==='FLEX'?['RB','WR','TE'].indexOf(p.pos)<0:p.pos!==flt.pos)) return false;
+      if(flt.team&&p.t!==flt.team) return false;
+      if(flt.day&&dayOf(p.k)!==flt.day) return false;
+      if(flt.max&&p.s>mx) return false;
+      if(flt.avail==='open'&&p.k<=now) return false;
+      if(flt.avail==='ok'&&(p.k<=now||p.i)) return false;
+      if(flt.avail==='can'&&whyNot(id)) return false;
+      if(q&&norm(p.n+' '+p.t+' '+(TEAMS[p.t]||[''])[0]+' '+p.o).indexOf(q)<0) return false;
+      return true});
+    var k=flt.sort, d=flt.dir, v=function(id){return k==='a'?pool[id].a:k==='avg'?(SEAS[id]?SEAS[id][0]:-1):pool[id].s};
+    lst.sort(function(a,b){if(k==='n')return pool[a].n.localeCompare(pool[b].n);return (v(b)-v(a))*(d<0?1:-1)||pool[b].a-pool[a].a});
+    return lst;
+  }
+  function marketRow(id){
+    var p=pool[id], now=Date.now(), inLu=!!slotIn(mine,id), why=inLu?'':whyNot(id), gone=p.k<=now, sv=SEAS[id], canPlay=role!=='viewer';
+    var stx=p.i?'<i class="fxm-st q" title="'+esc(INJ[p.i]||p.i)+'">? '+esc(INJ[p.i]||p.i)+'</i>':'<i class="fxm-st ok" aria-hidden="true">✓</i>';
+    var btn=!canPlay?'<span></span>':inLu?'<button type="button" class="fxm-add on" data-fx-rm="'+id+'" aria-label="Quitar a '+esc(p.n)+' de tu alineación">✓</button>':
+      '<button type="button" class="fxm-add'+(why?' off':'')+'" data-fx-add="'+id+'" aria-label="Agregar a '+esc(p.n)+(why?' ('+esc(why)+')':'')+'">+</button>';
+    return '<div class="fxm-row'+(inLu?' in':'')+(gone?' gone':'')+'">'+btn+
+      '<button type="button" class="fxm-who" data-fx-info="'+id+'" aria-label="Ver la ficha de '+esc(p.n)+'"><span class="fxm-sh">'+shirt(tcolor(p.t),'rgba(11,13,16,.3)')+'<em>'+p.pos+'</em></span>'+
+      '<span class="fxm-tx"><span class="fxm-nm">'+esc(p.n)+stx+'</span><span class="fxm-mt">'+esc(p.t+(p.at?' @ ':' vs ')+p.o+' · '+(gone?'ya empezó':when(p.k)))+'</span></span></button>'+
+      '<span class="fxm-n">'+pts(p.a)+'</span><span class="fxm-n">'+(sv?pts(sv[0]):'–')+'</span><span class="fxm-n fxm-pr">'+money(p.s)+'</span></div>';
+  }
+  function renderMarket(){
+    fillSelects();
+    var tg=$('fxTarget');
+    if(openSlot){var s=slotOf(openSlot), cur=mine[openSlot]&&pool[mine[openSlot]];
+      tg.hidden=false; tg.innerHTML='<span>'+(cur?'Cambiando a <b>'+esc(cur.n)+'</b> ('+esc(s[1])+')':'Eligiendo tu <b>'+esc(fullLabel(s))+'</b>')+' · puedes gastar hasta <b>'+money(Math.max(0,maxFit()))+'</b></span><button type="button" data-fx-untarget>Cancelar</button>';
+    } else {tg.hidden=true; tg.innerHTML=''}
+    var tabs=['ALL','QB','RB','WR','TE'].concat(V4?['FLEX']:[],['K','DEF']);
+    $('fxPosTabs').innerHTML=tabs.map(function(t){return '<button type="button" data-fx-ptab="'+t+'" aria-pressed="'+(flt.pos===t)+'">'+(t==='ALL'?'TODOS':t)+'</button>'}).join('');
+    var lst=marketList(), arrow=function(k){return flt.sort===k?(flt.dir<0?' ▾':' ▴'):''};
+    $('fxFound').textContent='Encontrados: '+lst.length;
+    $('fxMHead').innerHTML='<span class="fxm-hc" aria-hidden="true">✓</span><span>Jugadores ('+lst.length+')</span>'+
+      [['a','Proy.'],['avg','Prom.'],['s','Precio']].map(function(c){return '<button type="button" data-fx-sort="'+c[0]+'" class="'+(flt.sort===c[0]?'on':'')+'">'+c[1]+arrow(c[0])+'</button>'}).join('');
+    $('fxPList').innerHTML=lst.length?lst.slice(0,MORE).map(marketRow).join('')+(lst.length>MORE?'<button type="button" class="fxm-more" data-fx-more>Ver más ('+(lst.length-MORE)+')</button>':''):
+      '<p class="fxm-none">No hay jugadores con esos filtros.</p>';
   }
   function renderWeek(){
     var rows=MEMBERS.map(function(m){var lu=picks[m]||{}, rev=0, hid=0;SLOTS.forEach(function(s){if(lu[s[0]]==='?')hid++;else if(lu[s[0]])rev++});
@@ -3957,18 +4259,28 @@ body:not([data-view="semana"]) .install-cta{display:none}
     var t=e.target&&e.target.closest?e.target:null; if(!t) return;
     var b=t.closest('[data-fxtab]'); if(b){tab=b.getAttribute('data-fxtab');openSlot=null;
       if(tab!=='mine'){loadOthers(true).then(loadStatus).then(loadStrats).then(render)} render();return}
-    b=t.closest('[data-fx-open]'); if(b){openSlot=b.getAttribute('data-fx-open');$('fxSearch').value='';render();
-      setTimeout(function(){$('fxPicker').scrollIntoView({behavior:'smooth',block:'start'})},30);return}
+    b=t.closest('[data-fx-target]'); if(b){selectTarget(b.getAttribute('data-fx-target'));return}
+    b=t.closest('[data-fx-card]'); if(b){var cs=b.getAttribute('data-fx-card');if(mine[cs])showInfo(mine[cs]);return}
+    b=t.closest('[data-fx-untarget]'); if(b){openSlot=null;render();return}
+    b=t.closest('[data-fx-add]'); if(b){addPlayer(b.getAttribute('data-fx-add'));return}
+    b=t.closest('[data-fx-rm]'); if(b){removePlayer(b.getAttribute('data-fx-rm'));return}
+    b=t.closest('[data-fx-ptab]'); if(b){flt.pos=b.getAttribute('data-fx-ptab');MORE=120;
+      if(openSlot){var os=slotOf(openSlot);if(flt.pos==='ALL'||!fits(os,flt.pos==='FLEX'?'RB':flt.pos)||flt.pos==='FLEX'&&typeof os[2]==='string')openSlot=null}
+      render();return}
+    b=t.closest('[data-fx-sort]'); if(b){var sk=b.getAttribute('data-fx-sort');if(flt.sort===sk)flt.dir=-flt.dir;else{flt.sort=sk;flt.dir=-1}renderMarket();return}
+    b=t.closest('[data-fx-more]'); if(b){MORE+=150;renderMarket();return}
+    b=t.closest('#fxAuto'); if(b){autoFill();return}
+    b=t.closest('#fxClear'); if(b){clearAll();return}
+    b=t.closest('#fxReset'); if(b){var keep=flt.pos;flt=JSON.parse(JSON.stringify(FLT0));if(openSlot)flt.pos=keep;$('fxSearch').value='';MORE=120;renderMarket();return}
     b=t.closest('[data-fx-info]'); if(b){showInfo(b.getAttribute('data-fx-info'));return}
-    b=t.closest('[data-fx-pick]'); if(b&&!b.disabled){var pid=b.getAttribute('data-fx-pick');
-      var cur=mine[openSlot]; if(cur&&pool[cur]&&pool[cur].k<=Date.now()){say('Ese jugador ya está cerrado.',true);return}
-      setSlot(openSlot,pid||null);return}
     b=t.closest('[data-fx-member]'); if(b){var m=b.getAttribute('data-fx-member');expanded=expanded===m?null:m;renderWeek();return}
     b=t.closest('[data-fx-cap]'); if(b){setCaptain(b.getAttribute('data-fx-cap'));return}
     b=t.closest('[data-fx-strat]'); if(b&&!b.disabled){setStrat(b.getAttribute('data-fx-strat'));return}
   });
-  $('fxPickClose').addEventListener('click',function(){openSlot=null;render()});
-  $('fxSearch').addEventListener('input',renderPicker);
+  $('fxSearch').addEventListener('input',function(){flt.q=this.value;MORE=120;renderMarket()});
+  [['fxfTeam','team'],['fxfDay','day'],['fxfMax','max'],['fxfAvail','avail']].forEach(function(x){$(x[0]).addEventListener('change',function(){flt[x[1]]=this.value;MORE=120;renderMarket()})});
+  $('fxfSort').addEventListener('change',function(){var v=this.value;flt.dir=v.slice(-1)==='+'?1:-1;flt.sort=v.slice(0,-1);renderMarket()});
+  $('fxCapSel').addEventListener('change',function(){var v=this.value; if(v) setCaptain(v); else if(mine._c) setCaptain(mine._c); if(!busy) render()});
   loginBtn.addEventListener('click',function(){if(typeof switchView==='function')switchView('quiniela',loginBtn)});
 
   /* ---------- Arranque (solo cuando se abre la vista) ---------- */
@@ -3994,6 +4306,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     }).then(function(){
       say(role==='viewer'?'Tu cuenta es solo para ver: no puedes armar alineación.':''); main.hidden=false; render();
       loadOthers(false).then(render);
+      loadSeason().then(function(){if(tab==='mine')renderMarket()});
       if(!timer) timer=setInterval(tickAll,60000);
     }).catch(function(e){
       started=false; pool=null;
@@ -4001,7 +4314,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     });
   }
   function onAuth(u){
-    started=false; pool=null; mine={}; picks={}; stat={}; live={}; parts={}; lines={}; strat={}; K0=0; main.hidden=true; openSlot=null; me=null; role=null;
+    started=false; pool=null; mine={}; picks={}; stat={}; live={}; parts={}; lines={}; strat={}; K0=0; main.hidden=true; openSlot=null; me=null; role=null; SEAS={}; seasLoaded=false;
     if(!u){say('Entra con tu cuenta para jugar el fantasy.');loginBtn.hidden=false;return}
     loginBtn.hidden=true;
     db.collection('users').doc(u.uid).get().then(function(d){
@@ -4019,7 +4332,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
 </script>
 <script>
 /* Regresar con gestos. Lo que se abre encima de la página (ficha del jugador, detalle del partido,
-   lista para elegir jugador del fantasy, menú de semanas, guía para instalar y visor del boleto) se cierra:
+   menú de semanas, guía para instalar y visor del boleto) se cierra:
    - con "atrás" del teléfono o del navegador: cada cosa abierta deja una entrada en el historial;
    - deslizándolo hacia abajo (las hojas que salen desde abajo);
    - en la app de iPhone (la de la pantalla de inicio, que no tiene "atrás"), deslizando desde el borde izquierdo.
@@ -4033,7 +4346,6 @@ body:not([data-view="semana"]) .install-cta{display:none}
   /* open: ¿está abierto?  close: ciérralo.  modal: tapa la página.  box: lo que sigue al dedo (y also, que va pegado);
      sc: lo que hace scroll (solo se arrastra si está hasta arriba);  bg: el fondo oscuro que se aclara al arrastrar */
   var K={
-    picker:{open:function(){return vis($('fxPicker'))}, close:function(){tap($('fxPickClose'))}},
     menu:{open:function(){var m=$('mastMenu');return !!m&&!m.hidden}, close:function(){tap($('mastWeek'))}},
     game:{modal:1, open:function(){var g=$('gamePanel');return document.body.classList.contains('gp-sheet')&&!!g&&!g.hidden},
       close:function(){tap(q('.gp-close'))}, box:function(){return $('gamePanel')}, sc:function(){return $('gamePanel')},
@@ -4045,7 +4357,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     ticket:{modal:1, open:function(){return !!q('.mp-viewer')}, close:function(){tap(q('.mp-viewer > button'))},
       box:function(){return q('.mp-viewer')}, sc:function(){return q('.mp-viewer')}}
   };
-  var ORDER=['picker','menu','game','card','inst','ticket'];
+  var ORDER=['menu','game','card','inst','ticket'];
   var isOpen=function(k){try{return !!K[k].open()}catch(e){return false}};
   var parts=function(k){var c=K[k];return c.box?[c.box()].concat(c.also?c.also():[]).filter(Boolean):[]};
   function clean(k){parts(k).forEach(function(el){el.style.transform='';el.style.transition='';el.style.animation=''});
