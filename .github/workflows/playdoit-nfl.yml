@@ -2,7 +2,7 @@ name: Momios NFL de PlayDoIt
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '0 14,2 * * *'
   workflow_dispatch:
   push:
     paths:
