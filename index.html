@@ -3938,7 +3938,8 @@ body:not([data-view="semana"]) .install-cta{display:none}
     return {week:d.week&&d.week.number, type:d.season&&d.season.type, games:gs} }
   function loadPdEvents(){
     if(S.pd.at&&Date.now()-S.pd.at<BOARD_MS) return Promise.resolve(S.pd.events);
-    return getJSON(PD+'GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281').then(function(d){
+    var snap='playdoit/events.json?v='+Math.floor(Date.now()/900000);
+    return getJSON(snap).catch(function(){ return getJSON(PD+'GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281') }).then(function(d){
       S.pd={events:pdParseEvents(d),at:Date.now(),err:false}; return S.pd.events },
       function(){ S.pd.err=true; return S.pd.events||[] }) }
   function applyPd(games){
@@ -4015,7 +4016,8 @@ body:not([data-view="semana"]) .install-cta{display:none}
     if(c&&c.src==='playdoit'&&!S.props[gid]) S.props[gid]=tagG(gid,c);
     if(!force&&S.pdDetail[gid]&&S.props[gid]&&Date.now()-S.props[gid].at<PROPS_MS){ S.pst[gid]='ok'; return Promise.resolve() }
     S.pst[gid]='loading';
-    var p=getJSON(PD+'GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false')
+    var p=getJSON('playdoit/details/'+encodeURIComponent(g.pdId)+'.json?v='+Math.floor(Date.now()/900000))
+      .catch(function(){ return getJSON(PD+'GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false') })
       .then(function(d){ var det=pdParseDetail(d,gid); S.pdDetail[gid]=det;
         var o={at:Date.now(),P:det.P,src:'playdoit'}; S.props[gid]=tagG(gid,o); lsSet(k,o); S.pst[gid]='ok' })
       .catch(function(){ S.pd.err=true;
