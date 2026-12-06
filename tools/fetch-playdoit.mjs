@@ -11,9 +11,18 @@ const HEADERS = {
 };
 
 async function getJson(url) {
-  const res = await fetch(url, { headers: HEADERS });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+  const routes = [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, url];
+  let lastError;
+  for (const route of routes) {
+    try {
+      const res = await fetch(route, { headers: HEADERS });
+      if (!res.ok) throw new Error(`${res.status} ${route}`);
+      return await res.json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 
 function pick(obj, keys) {

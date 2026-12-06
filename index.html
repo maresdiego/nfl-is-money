@@ -3714,6 +3714,9 @@ body:not([data-view="semana"]) .install-cta{display:none}
   var CORE='https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/';
   var PD='https://sb2frontend-altenar2.biahosted.com/api/widget/';
   var PDQ='culture=es-ES&timezoneOffset=360&integration=playdoit2&deviceType=1&numFormat=en-GB&countryCode=MX';
+  function pdFetch(path){ var u=PD+path;
+    return getJSON('https://api.allorigins.win/raw?url='+encodeURIComponent(u))
+      .catch(function(){ return getJSON(u) }) }
   var MIN_DEC=1.8, PER_GAME=2, MAX_LEGS=10, BOARD_MS=180000, PROPS_MS=600000, LS='bk_v1';
   var toast=function(m,ms){ if(window.__f7toast) window.__f7toast(m,ms) };
   var body=$('bkBody'), slipEl=$('bkSlip'), legsEl=$('bkLegs'), goBtn=$('bkGo'), warnEl=$('bkWarn');
@@ -3939,7 +3942,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function loadPdEvents(){
     if(S.pd.at&&Date.now()-S.pd.at<BOARD_MS) return Promise.resolve(S.pd.events);
     var snap='playdoit/events.json?v='+Math.floor(Date.now()/900000);
-    return getJSON(snap).catch(function(){ return getJSON(PD+'GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281') }).then(function(d){
+    return getJSON(snap).catch(function(){ return pdFetch('GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281') }).then(function(d){
       S.pd={events:pdParseEvents(d),at:Date.now(),err:false}; return S.pd.events },
       function(){ S.pd.err=true; return S.pd.events||[] }) }
   function applyPd(games){
@@ -4017,7 +4020,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     if(!force&&S.pdDetail[gid]&&S.props[gid]&&Date.now()-S.props[gid].at<PROPS_MS){ S.pst[gid]='ok'; return Promise.resolve() }
     S.pst[gid]='loading';
     var p=getJSON('playdoit/details/'+encodeURIComponent(g.pdId)+'.json?v='+Math.floor(Date.now()/900000))
-      .catch(function(){ return getJSON(PD+'GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false') })
+      .catch(function(){ return pdFetch('GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false') })
       .then(function(d){ var det=pdParseDetail(d,gid); S.pdDetail[gid]=det;
         var o={at:Date.now(),P:det.P,src:'playdoit'}; S.props[gid]=tagG(gid,o); lsSet(k,o); S.pst[gid]='ok' })
       .catch(function(){ S.pd.err=true;
