@@ -871,6 +871,24 @@ body[data-view="book"] .hero,body[data-view="book"] .ticker,body[data-view="book
 .bk-lad-l{margin:10px 0 6px;font-size:var(--fs-xs);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .bk-lad{position:relative;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:thin}
 .bk-lad .bk-odd{flex:0 0 72px;scroll-snap-align:start}
+/* Más mercados de PlayDoIt */
+.bk-pd-groups{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 10px;margin:0 -2px}
+.bk-pd-groups::-webkit-scrollbar{display:none}
+.bk-pd-groups button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--navy);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;white-space:nowrap}
+.bk-pd-groups button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--white)}
+.bk-pd-market{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--surface);overflow:hidden}
+.bk-pd-market>summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
+.bk-pd-market>summary::-webkit-details-marker{display:none}
+.bk-pd-market>summary span{margin-left:auto;color:var(--muted);font-size:var(--fs-xs);font-family:"JetBrains Mono",monospace}
+.bk-pd-body{padding:0 10px 10px}
+.bk-pd-row{padding:8px 0;border-top:1px solid var(--line)}
+.bk-pd-row:first-child{border-top:0}
+.bk-pd-name{font-weight:800;color:var(--ink);margin:0 0 6px}
+.bk-pd-odds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.bk-pd-odds.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bk-pd-odds .bk-odd{min-height:46px}
+.bk-pd-odds .bk-odd .l{white-space:normal;line-height:1.15}
+@media(max-width:400px){.bk-pd-odds.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Boleto (abajo, fijo) */
 .bk-slip-bg{position:fixed;inset:0;z-index:144;background:rgba(10,18,30,.45)}
 .bk-slip{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 20px));z-index:146;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(1,35,82,.3);overflow:hidden}
@@ -2295,7 +2313,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
 <div class="bk-head">
   <div class="bk-head-top"><span class="bk-tag" id="bkTag">Book</span><span class="bk-upd" id="bkUpd"></span></div>
   <h2 class="bk-title">ARMA TU PICK</h2>
-  <p class="bk-sub">Simulador con momios reales de DraftKings (vía ESPN). Aquí no se apuesta dinero.</p>
+  <p class="bk-sub">Simulador con momios de PlayDoIt. Aquí no se apuesta dinero.</p>
 </div>
 <div class="bk-modes" role="group" aria-label="Qué quieres armar">
   <button type="button" data-mode="pick" aria-pressed="true">Mi pick del parley</button>
@@ -2308,9 +2326,9 @@ body:not([data-view="semana"]) .install-cta{display:none}
     <li><b>Máximo 2 selecciones por partido.</b></li>
     <li><b>Mi pick del parley:</b> solo tu partido asignado, 1 o 2 selecciones y momio total mínimo <b>-125 (1.80)</b>. El boleto se manda como tu pick y ya no se puede cambiar.</li>
     <li><b>Parley de práctica:</b> cualquier partido. Se guarda en En vivo › Mi parley y se sigue en vivo.</li>
-    <li>Ganador, Hándicap y Total: momios de DraftKings vía ESPN. Se actualizan solos.</li>
-    <li>Jugadores: la línea es la real de DraftKings. ESPN no publica su momio, así que la página lo calcula (la línea y la escalera 70+, 80+…) con las demás líneas de DraftKings de cada jugador: acarreos, recepciones y su jugada más larga, y lo compara con momios reales de Betway y Playdoit. Son aproximados.</li>
-    <li>No hay anotador de touchdown: ESPN no publica esa línea.</li>
+    <li>Partidos y jugadores: líneas y momios copiados de PlayDoIt, solo NFL. Se actualizan al cargar y al refrescar el Book.</li>
+    <li>En «Más mercados» están los demás mercados de PlayDoIt del partido: anotador de touchdown, especiales por jugador, mitades, cuartos, equipo y más.</li>
+    <li>Si PlayDoIt no responde, el Book usa momios de respaldo y lo avisa en la pestaña de jugadores.</li>
   </ul>
   <p class="bk-alt">¿Prefieres mandar la captura de otra casa de apuestas? <a href="pick/" data-bk-fallback>Mándala aquí</a>.</p>
 </details>
@@ -3679,14 +3697,10 @@ body:not([data-view="semana"]) .install-cta{display:none}
 }();
 </script>
 <script>
-/* ===== Book: simulador para armar picks con momios reales (aquí no se apuesta dinero) =====
-   - Momios de partido (Ganador, Hándicap y Total): DraftKings vía ESPN
-       site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard  (se actualizan solos)
-   - Jugadores: la LÍNEA es la real de DraftKings vía ESPN
-       sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/{id}/competitions/{id}/odds/100/propBets
-     ESPN no publica el precio de esas apuestas: la línea va a -115 (recepciones: Más de más caro) y la escalera (70+, 80+, 100+…) se CALCULA
-     aquí con un modelo que usa las otras líneas de DraftKings de cada jugador (ver "Modelo" abajo). Son aproximados.
-   - Nombres de jugadores: site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{id}/roster
+/* ===== Book: simulador para armar picks con momios de PlayDoIt (aquí no se apuesta dinero) =====
+   - Partidos, jugadores y demás mercados NFL: PlayDoIt (Altenar), GetEvents + GetEventDetails.
+   - ESPN solo da calendario, estado y equipos; DraftKings vía ESPN y el modelo de jugadores quedan
+     como respaldo si PlayDoIt no responde (p. ej. CORS).
    - Mi pick del parley: solo el partido asignado (PARTIDOS_ASIGNADOS), 1 o 2 selecciones y momio total mínimo
      -125 (1.80). Se guarda en picks/{semana}_{miembro} = {member, week, weekDate, imageBase64 (imagen del boleto),
      createdAt} + {pickText, odds, legs, source:'book'}; si la base de datos no acepta esos campos extra, se manda
@@ -3698,10 +3712,13 @@ body:not([data-view="semana"]) .install-cta{display:none}
   var $=function(id){return document.getElementById(id)};
   var SB='https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
   var CORE='https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/';
+  var PD='https://sb2frontend-altenar2.biahosted.com/api/widget/';
+  var PDQ='culture=es-ES&timezoneOffset=360&integration=playdoit2&deviceType=1&numFormat=en-GB&countryCode=MX';
   var MIN_DEC=1.8, PER_GAME=2, MAX_LEGS=10, BOARD_MS=180000, PROPS_MS=600000, LS='bk_v1';
   var toast=function(m,ms){ if(window.__f7toast) window.__f7toast(m,ms) };
   var body=$('bkBody'), slipEl=$('bkSlip'), legsEl=$('bkLegs'), goBtn=$('bkGo'), warnEl=$('bkWarn');
   var S={mode:'pick', boards:{}, byId:{}, sbAt:0, err:null, gid:null, tab:'game', team:'all', props:{}, pst:{}, pl:{},
+         pd:{events:[],at:0,err:false}, pdDetail:{}, pdGroup:null,
          slips:{pick:[],prac:[]}, pickWeekN:0, open:false, reg:{}, db:null, uid:null, me:null, role:null,
          authReady:false, authFail:false, sent:undefined, sentFor:null, busy:false, arm:0};
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -3728,6 +3745,82 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function sgn(x){ return x>0?'+'+x:String(x) }
   function dec(a){ return a>0?1+a/100:1+100/Math.abs(a) }
   function decToAm(d){ return d>=2?Math.round((d-1)*100):-Math.round(100/(d-1)) }
+  /* PD-PURE-START: parseo PlayDoIt/Altenar (sin DOM; se prueba en Node) */
+  function pdAb(a){ a=ab(a); return a==='ARZ'?'ARI':a==='AZ'?'ARI':a }
+  function pdAm(d){ d=Number(d); if(!isFinite(d)||d<=1) return NaN; return d>=2?Math.round((d-1)*100+1e-9):-Math.round(100/(d-1)+1e-9) }
+  function pdOddIds(m){ var out=[]; [m&&m.desktopOddIds,m&&m.mobileOddIds,m&&m.oddIds].forEach(function(rows){
+      (rows||[]).forEach(function(r){ (Array.isArray(r)?r:[r]).forEach(function(id){ if(out.indexOf(id)<0) out.push(id) }) }) }); return out }
+  function pdLine(sv){ var n=parseFloat(String(sv==null?'':sv).split('|')[0].replace('+','')); return isFinite(n)?n:NaN }
+  function pdOddMap(d){ var o={}; (d&&d.odds||[]).forEach(function(x){ if(x&&x.id!=null&&(x.oddStatus==null||x.oddStatus===0)&&!o[x.id]) o[x.id]=x }); return o }
+  function pdMarketMap(d){ var o={}; ((d&&d.markets)||[]).concat((d&&d.childMarkets)||[]).forEach(function(m){
+      if(m&&m.id!=null&&!o[m.id]) o[m.id]=m }); return o }
+  function pdCompMap(d){ var o={}; (d&&d.competitors||[]).forEach(function(c){ if(c&&c.id!=null) o[c.id]={id:c.id,ab:pdAb(c.abbreviation),name:c.name||c.abbreviation||''} }); return o }
+  function pdParseEvents(d){
+    var comps=pdCompMap(d), markets=pdMarketMap(d), odds=pdOddMap(d), out=[];
+    (d&&d.events||[]).forEach(function(e){
+      var cs=(e.competitorIds||[]).map(function(id){ return comps[id] }).filter(Boolean);
+      if(cs.length<2) return;
+      var away=cs[0], home=cs[1], res={ml:{},sp:{away:{},home:{}},tot:{},src:{}};
+      (e.marketIds||[]).forEach(function(mid){ var m=markets[mid]; if(!m) return;
+        var os=pdOddIds(m).map(function(id){ return odds[id] }).filter(Boolean);
+        if(m.typeId===219){ os.forEach(function(o){ var side=o.competitorId===away.id?'away':o.competitorId===home.id?'home':null;
+            if(side&&isFinite(pdAm(o.price))){ res.ml[side]=pdAm(o.price); res.src.ml='playdoit' } }) }
+        else if(m.typeId===223){ var pairs={};
+          os.forEach(function(o){ var side=o.competitorId===away.id?'away':o.competitorId===home.id?'home':null;
+            var mm=/\(([+-]?\d+(?:\.\d+)?)\)/.exec(o.name||''); if(!side||!mm) return;
+            var line=parseFloat(mm[1]), key=side==='away'?line:-line;
+            pairs[key]=pairs[key]||{}; pairs[key][side]={line:line,am:pdAm(o.price),price:Number(o.price)} });
+          var best=null; Object.keys(pairs).forEach(function(k){ var pr=pairs[k]; if(!pr.away||!pr.home) return;
+            var gap=Math.abs(1/pr.away.price-1/pr.home.price); if(!best||gap<best.gap) best={gap:gap,pr:pr} });
+          if(best){ res.sp={away:{line:best.pr.away.line,am:best.pr.away.am},home:{line:best.pr.home.line,am:best.pr.home.am}}; res.src.sp='playdoit' } }
+        else if(m.typeId===225){ var tp={};
+          os.forEach(function(o){ var line=pdLine(o.sv); if(!isFinite(line)) line=pdLine(m.sv);
+            if(!isFinite(line)||(o.typeId!==12&&o.typeId!==13)) return;
+            tp[line]=tp[line]||{line:line}; tp[line][o.typeId===12?'over':'under']=pdAm(o.price);
+            tp[line][o.typeId===12?'overPrice':'underPrice']=Number(o.price) });
+          var tb=null; Object.keys(tp).forEach(function(k){ var pr=tp[k]; if(!isFinite(pr.over)||!isFinite(pr.under)) return;
+            var gap=Math.abs(1/pr.overPrice-1/pr.underPrice); if(!tb||gap<tb.gap) tb={gap:gap,pr:pr} });
+          if(tb){ res.tot={line:tb.pr.line,over:tb.pr.over,under:tb.pr.under}; res.src.tot='playdoit' } }
+      });
+      out.push({id:e.id,start:e.startDate,name:e.name||'',awayAb:away.ab,homeAb:home.ab,awayName:away.name,homeName:home.name,odds:res}) });
+    return out }
+  var PD_OU={759:'passYd',761:'passTd',764:'rushYd',765:'recYd',767:'rec'};
+  var PD_MS={4335:'passYd',4336:'passTd',4339:'rushYd',4337:'recYd',4345:'rec'};
+  function pdSlug(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') }
+  function pdParseDetail(d,gid){
+    var comps=pdCompMap(d), markets=pdMarketMap(d), odds=pdOddMap(d), P={};
+    Object.keys(markets).forEach(function(mid){ var m=markets[mid], stat=PD_OU[m.typeId]||PD_MS[m.typeId];
+      if(!stat||!m.childName) return;
+      var comp=comps[m.competitorId], toks=String(m.sv||'').split('|'), tm=comp?comp.ab:pdAb(toks[toks.length-1]);
+      var id='pd-'+pdSlug(m.childName)+'-'+String(tm||'').toLowerCase();
+      var p=P[id]=P[id]||{n:m.childName,pos:'',tm:tm,s:{},x:{},g:gid};
+      var s=p.s[stat]=p.s[stat]||{m:[],rungs:[],src:'playdoit'};
+      var os=pdOddIds(m).map(function(oid){ return odds[oid] }).filter(Boolean);
+      if(PD_OU[m.typeId]){ var line=pdLine(m.sv); if(!isFinite(line)&&os.length) line=pdLine(os[0].sv);
+        if(isFinite(line)) s.l=line;
+        os.forEach(function(o){ if(o.typeId===2501||o.typeId===12){ s.o=pdAm(o.price); s.oId=o.id }
+          if(o.typeId===2502||o.typeId===13){ s.u=pdAm(o.price); s.uId=o.id } }) }
+      else { os.forEach(function(o){ if(o.typeId!==2501&&o.typeId!==12) return; var line=pdLine(o.sv);
+          if(!isFinite(line)) return; var t=line+0.5;
+          if(!s.rungs.some(function(r){ return r.t===t })) s.rungs.push({t:t,am:pdAm(o.price),oddId:o.id});
+          if(s.m.indexOf(t)<0) s.m.push(t) });
+        s.rungs.sort(function(a,b){ return a.t-b.t }); s.m.sort(function(a,b){ return a-b }) }
+    });
+    Object.keys(P).forEach(function(id){ var ss=P[id].s;
+      Object.keys(ss).forEach(function(st){ if(!isFinite(ss[st].l)) delete ss[st] });
+      if(!Object.keys(ss).length) delete P[id] });
+    var groupById={}; ((d&&d.marketGroups)||[]).concat((d&&d.childMarketGroups)||[]).forEach(function(gr){ if(gr&&gr.id!=null&&!groupById[gr.id]) groupById[gr.id]=gr });
+    var groups=[], seen={};
+    function pushGroup(name,ids){ ids=(ids||[]).slice(); if(!name||!ids.length) return;
+      if(/crear apuesta|insights/i.test(name)) return;
+      var k=name+'|'+ids.join(','); if(seen[k]) return; seen[k]=1; groups.push({id:k,name:name,marketIds:ids}) }
+    (d&&d.marketGroups||[]).forEach(function(gr){ if(!gr||/crear apuesta|insights/i.test(gr.name||'')) return;
+      if(gr.childMarketGroupIds&&gr.childMarketGroupIds.length){
+        if(gr.marketIds&&gr.marketIds.length) pushGroup(gr.name,gr.marketIds);
+        gr.childMarketGroupIds.forEach(function(cid){ var c=groupById[cid]; if(c) pushGroup(gr.name+' · '+c.name,c.marketIds) }) }
+      else pushGroup(gr.name,gr.marketIds) });
+    return {P:P,groups:groups,marketsById:markets,oddsById:odds,competitors:comps} }
+  /* PD-PURE-END */
   /* Modelo para los momios de jugadores (aproximado: ESPN no publica esos precios).
      Las yardas se simulan como la suma de varias jugadas, igual que lo hacen las casas:
      - cuántas jugadas: acarreos, recepciones o pases completos según las líneas de DraftKings del jugador
@@ -3797,7 +3890,8 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function price(p){ return amOf(qOf(p)) }
   /* Línea principal (Más de / Menos de): -115 por lado si está pareja; en recepciones el Más de sale más caro */
   var MAINV=0.14;
-  function mainAm(p,st,side){ var po=pAt(p,st,Math.floor(p.s[st].l)+1); if(side!=='o') po=1-po; po=Math.min(0.97,Math.max(0.03,po));
+  function mainAm(p,st,side){ var ex=p.s[st]&&(side==='o'?p.s[st].o:p.s[st].u); if(isFinite(ex)) return ex;
+    var po=pAt(p,st,Math.floor(p.s[st].l)+1); if(side!=='o') po=1-po; po=Math.min(0.97,Math.max(0.03,po));
     return amOf(1/(1+Math.exp(-(Math.log(po/(1-po))+MAINV)))) }
   var STATS={
     passYd:{t:'Total Passing Yards (incl. overtime)', m:'Passing Yards Milestones', es:'yardas de pase', lbl:'Yardas de pase', u:'yardas de pase', step:25},
@@ -3810,10 +3904,11 @@ body:not([data-view="semana"]) .install-cta{display:none}
   /* Otras líneas de DraftKings que usa el modelo (no se apuestan aquí) */
   var AUX={'Total Carries (incl. overtime)':'car','Total Pass Completions (incl. overtime)':'cmp','Longest Reception (incl. overtime)':'lrec',
            'Longest Rush (incl. overtime)':'lrush','Longest Passing Completion (incl. overtime)':'lpass'};
-  var TABS=[['game','Partido'],['pass','Pases'],['rush','Carrera'],['rec','Recepción']];
+  var TABS=[['game','Partido'],['pass','Pases'],['rush','Carrera'],['rec','Recepción'],['more','Más mercados']];
   var TAB_STATS={pass:['passYd','passTd'],rush:['rushYd'],rec:['recYd','rec']};
   function rungs(p,st){
     var s=p.s[st], line=s.l, ms=s.m, T=(ms&&ms.length)?ms.slice():[], D=STATS[st];
+    if(s.rungs&&s.rungs.length) return s.rungs.filter(function(r){ return isFinite(r.am)&&r.t>=1 }).slice().sort(function(a,b){ return a.t-b.t });
     if(!T.length){ for(var t=D.step;t<=line*2.2+D.step;t+=D.step) T.push(t) }
     var out=[]; T.sort(function(a,b){return a-b}).forEach(function(t){ if(t-0.5===line||t<1) return;
       var pr=pAt(p,st,t), q=qOf(pr); if(q<0.04||q>0.95) return; out.push({t:t,am:price(pr)}) });
@@ -3837,18 +3932,39 @@ body:not([data-view="semana"]) .install-cta{display:none}
       var ov=cl(T.over), un=cl(T.under), tl=num(ov.line); if(!isFinite(tl)) tl=num(un.line); if(!isFinite(tl)) tl=num(o.overUnder);
       g.odds={ml:{away:num(cl(M.away).odds), home:num(cl(M.home).odds)},
               sp:{away:{line:num(cl(P.away).line), am:num(cl(P.away).odds)}, home:{line:num(cl(P.home).line), am:num(cl(P.home).odds)}},
-              tot:{line:tl, over:num(ov.odds), under:num(un.odds)}} }
+              tot:{line:tl, over:num(ov.odds), under:num(un.odds)}, src:{ml:'espn',sp:'espn',tot:'espn'}} }
     return g }
   function board(d){ var gs=(d.events||[]).map(parseGame).filter(Boolean); gs.forEach(function(g){ S.byId[g.id]=g });
     return {week:d.week&&d.week.number, type:d.season&&d.season.type, games:gs} }
+  function loadPdEvents(){
+    if(S.pd.at&&Date.now()-S.pd.at<BOARD_MS) return Promise.resolve(S.pd.events);
+    return getJSON(PD+'GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281').then(function(d){
+      S.pd={events:pdParseEvents(d),at:Date.now(),err:false}; return S.pd.events },
+      function(){ S.pd.err=true; return S.pd.events||[] }) }
+  function applyPd(games){
+    (games||[]).forEach(function(g){ var best=null;
+      (S.pd.events||[]).forEach(function(e){ if(e.awayAb!==pdAb(g.away.ab)||e.homeAb!==pdAb(g.home.ab)) return;
+        var diff=Math.abs(new Date(e.start)-new Date(g.date)); if(diff>36*3600000) return;
+        if(!best||diff<best.diff) best={e:e,diff:diff} });
+      if(!best) return; var e=best.e; g.pdId=e.id;
+      g.odds=g.odds||{ml:{},sp:{away:{},home:{}},tot:{},src:{}}; g.odds.src=g.odds.src||{};
+      if(isFinite(e.odds.ml.away)&&isFinite(e.odds.ml.home)){ g.odds.ml=e.odds.ml; g.odds.src.ml='playdoit' }
+      if(isFinite(e.odds.sp.away.am)&&isFinite(e.odds.sp.home.am)){ g.odds.sp=e.odds.sp; g.odds.src.sp='playdoit' }
+      if(isFinite(e.odds.tot.line)&&isFinite(e.odds.tot.over)&&isFinite(e.odds.tot.under)){ g.odds.tot=e.odds.tot; g.odds.src.tot='playdoit' }
+    }) }
   function loadBoard(){
     if(S.lb) return S.lb;
     var pw=pickWeek(), yr=season();
-    S.lb=getJSON(SB+'scoreboard').then(function(d){
+    var espn=getJSON(SB+'scoreboard').then(function(d){
       var b=board(d); S.boards.cur=b;
       if(pw&&!(b.type===2&&b.week===pw.n)) return getJSON(SB+'scoreboard?seasontype=2&week='+pw.n+'&dates='+yr).then(function(d2){ S.boards.pick=board(d2) });
       S.boards.pick=b;
-    }).then(function(){ S.sbAt=Date.now(); S.err=null; reconcile(); upd() },
+    });
+    S.lb=Promise.all([espn,loadPdEvents()]).then(function(){
+      if(S.boards.cur) applyPd(S.boards.cur.games);
+      if(S.boards.pick&&S.boards.pick!==S.boards.cur) applyPd(S.boards.pick.games);
+      applyPd(Object.keys(S.byId).map(function(id){ return S.byId[id] }));
+      S.sbAt=Date.now(); S.err=null; reconcile(); upd() },
       function(){ S.err='No se pudieron cargar los momios. Revisa tu conexión e intenta otra vez.' })
       .then(function(){ S.lb=null; render() });
     return S.lb }
@@ -3858,7 +3974,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       (d.athletes||[]).forEach(function(gp){ (gp.items||[]).forEach(function(x){ a[x.id]=[x.displayName||x.fullName||'', (x.position&&x.position.abbreviation)||''] }) });
       lsSet(k,{at:Date.now(),a:a}); return a }, function(){ return c?c.a:{} }) }
   function tagG(gid,o){ if(o&&o.P) Object.keys(o.P).forEach(function(id){ o.P[id].g=gid }); return o }
-  function loadProps(gid,force){
+  function loadPropsEspn(gid,force){
     if(S.pl[gid]) return S.pl[gid];
     var g=S.byId[gid]; if(!g) return Promise.resolve();
     var k='bk_p2_'+gid, c=lsGet(k);
@@ -3891,24 +4007,48 @@ body:not([data-view="semana"]) .install-cta{display:none}
         function(){ S.pst[gid]=S.props[gid]?'ok':'err' })
       .then(function(){ delete S.pl[gid]; reconcile(); render() });
     S.pl[gid]=p; return p }
-  function cleanCache(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!/^bk_(p2?|r)_/.test(k)) continue; var v=lsGet(k); if(!v||Date.now()-v.at>3*864e5) localStorage.removeItem(k) } }catch(e){} }
+  function loadProps(gid,force){
+    var g=S.byId[gid]; if(!g) return Promise.resolve();
+    if(!g.pdId) return loadPropsEspn(gid,force);
+    if(S.pl[gid]) return S.pl[gid];
+    var k='bk_pd3_'+gid, c=lsGet(k);
+    if(c&&c.src==='playdoit'&&!S.props[gid]) S.props[gid]=tagG(gid,c);
+    if(!force&&S.pdDetail[gid]&&S.props[gid]&&Date.now()-S.props[gid].at<PROPS_MS){ S.pst[gid]='ok'; return Promise.resolve() }
+    S.pst[gid]='loading';
+    var p=getJSON(PD+'GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false')
+      .then(function(d){ var det=pdParseDetail(d,gid); S.pdDetail[gid]=det;
+        var o={at:Date.now(),P:det.P,src:'playdoit'}; S.props[gid]=tagG(gid,o); lsSet(k,o); S.pst[gid]='ok' })
+      .catch(function(){ S.pd.err=true;
+        if(S.props[gid]&&S.props[gid].src==='playdoit'){ S.pst[gid]='ok'; return }
+        return loadPropsEspn(gid,force) })
+      .then(function(){ if(S.pl[gid]===p) delete S.pl[gid]; reconcile(); render() });
+    S.pl[gid]=p; return p }
+  function cleanCache(){ try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(!/^bk_(p2?|pd3|r)_/.test(k)) continue; var v=lsGet(k); if(!v||Date.now()-v.at>3*864e5) localStorage.removeItem(k) } }catch(e){} }
 
   /* ---------- Selecciones ---------- */
-  function key(s){ return [s.k,s.g,s.a||'',s.st||'',s.s||'',s.t||''].join('|') }
-  function grp(s){ return (s.k==='pl'||s.k==='pr')?'p|'+s.g+'|'+s.a+'|'+s.st:s.k+'|'+s.g }
+  function key(s){ return [s.k,s.g,s.a||'',s.st||'',s.s||'',s.t||'',s.oid||'',s.mid||''].join('|') }
+  function grp(s){ if(s.k==='pd') return 'pd|'+s.g+'|'+s.mid+'|'+(s.cn||'');
+    return (s.k==='pl'||s.k==='pr')?'p|'+s.g+'|'+s.a+'|'+s.st:s.k+'|'+s.g }
   function reg(s){ var k=key(s); S.reg[k]=s; return k }
   function resolve(s){
     var g=S.byId[s.g]; if(!g) return null;
     var o=g.odds, r={gl:g.away.ab+' @ '+g.home.ab, lock:g.state!=='pre'}, t, x, am;
-    if(s.k==='ml'){ if(!o||!isFinite(o.ml[s.s])) return null; t=g[s.s]; r.am=o.ml[s.s]; r.title=t.name; r.sub='Ganador'; r.text=t.name+' ganador (incl. prórroga)' }
+    if(s.k==='pd'){ if(!s.title||!isFinite(s.am)) return null;
+      r.title=s.title; r.sub=s.sub||'PlayDoIt'; r.text=s.text||s.title; r.am=s.am; r.line=s.line; r.src='playdoit';
+      var det=S.pdDetail[s.g], po=det&&det.oddsById[s.oid];
+      if(det&&!po) return null;
+      if(po){ var pam=pdAm(po.price); if(isFinite(pam)) r.am=pam; var pl=pdLine(po.sv); if(isFinite(pl)) r.line=pl } }
+    else if(s.k==='ml'){ if(!o||!isFinite(o.ml[s.s])) return null; t=g[s.s]; r.am=o.ml[s.s]; r.src=o.src&&o.src.ml; r.title=t.name; r.sub='Ganador'; r.text=t.name+' ganador (incl. prórroga)' }
     else if(s.k==='sp'){ x=o&&o.sp[s.s]; if(!x||!isFinite(x.line)||!isFinite(x.am)) return null; t=g[s.s];
-      r.line=x.line; r.am=x.am; r.title=t.name+' '+sgn(x.line); r.sub='Hándicap'; r.text=t.name+' ('+sgn(x.line)+')' }
+      r.line=x.line; r.am=x.am; r.src=o.src&&o.src.sp; r.title=t.name+' '+sgn(x.line); r.sub='Hándicap'; r.text=t.name+' ('+sgn(x.line)+')' }
     else if(s.k==='tot'){ x=o&&o.tot; am=x&&(s.s==='o'?x.over:x.under); if(!x||!isFinite(x.line)||!isFinite(am)) return null;
-      r.line=x.line; r.am=am; r.title=(s.s==='o'?'Más de ':'Menos de ')+x.line+' puntos'; r.sub='Total del partido';
+      r.line=x.line; r.am=am; r.src=o.src&&o.src.tot; r.title=(s.s==='o'?'Más de ':'Menos de ')+x.line+' puntos'; r.sub='Total del partido';
       r.text=g.away.name+' vs '+g.home.name+' total (incl. prórroga) '+(s.s==='o'?'Más De ':'Menos De ')+x.line }
-    else { var pr=S.props[s.g], p=pr&&pr.P[s.a], st=p&&p.s[s.st], D=STATS[s.st]; if(!st||!D) return null; r.line=st.l; r.calc=1;
+    else { var pr=S.props[s.g], p=pr&&pr.P[s.a], st=p&&p.s[s.st], D=STATS[s.st]; if(!st||!D) return null; r.line=st.l;
+      r.src=st.src||pr.src; r.calc=r.src==='playdoit'?0:1;
       if(s.k==='pl'){ r.am=mainAm(p,s.st,s.s); r.title=p.n+' '+(s.s==='o'?'Más de ':'Menos de ')+st.l; r.sub=D.lbl; r.text=p.n+' ('+p.tm+') '+(s.s==='o'?'Más De ':'Menos De ')+st.l+' '+D.es }
-      else { r.am=price(pAt(p,s.st,s.t)); r.title=p.n+' '+s.t+'+ '+D.u; r.sub=D.lbl+' · escalera'; r.text=p.n+' ('+p.tm+') Más De '+(s.t-0.5)+' '+D.es } }
+      else { var exr=(st.rungs||[]).filter(function(rr){ return rr.t===s.t })[0];
+        r.am=exr?exr.am:price(pAt(p,s.st,s.t)); r.title=p.n+' '+s.t+'+ '+D.u; r.sub=D.lbl+' · escalera'; r.text=p.n+' ('+p.tm+') Más De '+(s.t-0.5)+' '+D.es } }
     return r }
   function cur(){ return S.slips[S.mode] }
   function totDec(L){ return (L||cur()).reduce(function(a,l){ return a*dec(l.r.am) },1) }
@@ -3916,7 +4056,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     var ch=0;
     ['pick','prac'].forEach(function(m){ S.slips[m].forEach(function(L){
       var r=resolve(L.s), g=S.byId[L.s.g];
-      if(!r){ L.na=S.sbAt>0&&(!g||L.s.k==='ml'||L.s.k==='sp'||L.s.k==='tot'||S.pst[L.s.g]==='ok'); L.lock=!!(g&&g.state!=='pre'); return }
+      if(!r){ L.na=S.sbAt>0&&(!g||L.s.k==='ml'||L.s.k==='sp'||L.s.k==='tot'||((L.s.k==='pl'||L.s.k==='pr'||L.s.k==='pd')&&S.pst[L.s.g]==='ok')); L.lock=!!(g&&g.state!=='pre'); return }
       L.na=false; L.lock=r.lock;
       if(L.r&&(L.r.am!==r.am||L.r.line!==r.line)){ L.chg=true; ch++ }
       L.r=r }) });
@@ -3953,7 +4093,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
       (label!==''?'<span class="l">'+esc(label)+'</span>':'')+'<span class="o">'+(isFinite(am)?fmtAm(am):'—')+'</span></button>' }
   function card(t,p,extra){ return '<div class="bk-card"><h3>'+t+'</h3>'+(p?'<p>'+p+'</p>':'')+(extra||'')+'</div>' }
   function loading(t){ return '<p class="bk-load" role="status"><span class="bk-spin" aria-hidden="true"></span>'+esc(t)+'</p>' }
-  function errBox(){ return card('Sin conexión con ESPN',esc(S.err||'No se pudieron cargar los momios.'),'<button type="button" class="bk-btn" data-retry>Intentar otra vez</button>') }
+  function errBox(){ return card('Sin conexión',esc(S.err||'No se pudieron cargar los momios.'),'<button type="button" class="bk-btn" data-retry>Intentar otra vez</button>') }
   function gameCard(g,w){
     var o=g.odds||{ml:{},sp:{away:{},home:{}},tot:{}}, who=whoHas(w,g);
     var row=function(side,ts){ var t=g[side];
@@ -3966,12 +4106,13 @@ body:not([data-view="semana"]) .install-cta{display:none}
       row('away','o')+row('home','u')+'</div>'+
       '<button type="button" class="bk-more" data-open="'+g.id+'">Jugadores y más apuestas <span aria-hidden="true">›</span></button></article>' }
   function gameMarkets(g){
-    var o=g.odds; if(!o) return card('Todavía no hay momios de partido','ESPN aún no publica Ganador, Hándicap ni Total para este partido.');
+    var o=g.odds; if(!o) return card('Todavía no hay momios de partido','PlayDoIt aún no publica Ganador, Hándicap ni Total para este partido.');
     var sec=function(t,a){ return '<h3 class="bk-sec">'+t+'</h3><div class="bk-two">'+a+'</div>' };
     return sec('Ganador',odd({k:'ml',g:g.id,s:'away'},g.away.name,o.ml.away,'wide')+odd({k:'ml',g:g.id,s:'home'},g.home.name,o.ml.home,'wide'))+
       sec('Hándicap',odd({k:'sp',g:g.id,s:'away'},g.away.name+' '+(isFinite(o.sp.away.line)?sgn(o.sp.away.line):''),o.sp.away.am,'wide')+
                      odd({k:'sp',g:g.id,s:'home'},g.home.name+' '+(isFinite(o.sp.home.line)?sgn(o.sp.home.line):''),o.sp.home.am,'wide'))+
-      sec('Total de puntos',odd({k:'tot',g:g.id,s:'o'},'Más de '+o.tot.line,o.tot.over,'wide')+odd({k:'tot',g:g.id,s:'u'},'Menos de '+o.tot.line,o.tot.under,'wide')) }
+      sec('Total de puntos',odd({k:'tot',g:g.id,s:'o'},'Más de '+o.tot.line,o.tot.over,'wide')+odd({k:'tot',g:g.id,s:'u'},'Menos de '+o.tot.line,o.tot.under,'wide'))+
+      '<p class="bk-fine">'+((o.src&&o.src.ml==='playdoit'&&o.src.sp==='playdoit'&&o.src.tot==='playdoit')?'Líneas y momios copiados de PlayDoIt.':'PlayDoIt no respondió para todo este partido: se muestran momios de respaldo donde falte PlayDoIt.')+'</p>' }
   function playerBlock(g,id,p,st,s){
     var D=STATS[st], R=rungs(p,st);
     return '<div class="bk-pl"><div class="bk-pl-h"><b>'+esc(p.n)+'</b><span>'+esc((p.pos?p.pos+' · ':'')+p.tm)+'</span></div>'+
@@ -3986,13 +4127,63 @@ body:not([data-view="semana"]) .install-cta{display:none}
       var rows=Object.keys(P).filter(function(id){ var p=P[id]; return p.s[st]&&(S.team==='all'||p.tm===g[S.team].ab) })
         .sort(function(a,b){ return P[b].s[st].l-P[a].s[st].l });
       out+='<h3 class="bk-sec">'+STATS[st].lbl+'</h3>'+(rows.length?rows.map(function(id){ return playerBlock(g,id,P[id],st,P[id].s[st]) }).join(''):'<p class="bk-empty">Sin líneas por ahora.</p>') });
-    return out+'<p class="bk-fine">Línea real de DraftKings vía ESPN. El momio (de la línea y de la escalera) lo calcula la página con las demás líneas de DraftKings de cada jugador: es aproximado.</p>' }
+    return out+'<p class="bk-fine">'+(pr.src==='playdoit'?'Líneas, momios y escaleras copiados de PlayDoIt.':'PlayDoIt no respondió: líneas de respaldo vía ESPN y momios calculados por la página (aproximados).')+'</p>' }
+
+  function pdCleanLabel(child,market,o){
+    var label=String(o.name||'').trim(), line=pdLine(o.sv);
+    if(market.typeId===4348&&isFinite(line)) return line===0.5?'Anota TD':(line+0.5)+'+ TD';
+    if(child&&child.childName&&label.indexOf(child.childName)===0) label=label.slice(child.childName.length).trim();
+    label=label.replace(/^\([A-Z]{2,3}\)\s*/,'').trim();
+    return label||market.name||'Selección' }
+  function pdOddBtn(g,group,market,child,o){
+    var label=pdCleanLabel(child,market,o), am=pdAm(o.price);
+    var title=child&&child.childName?child.childName+' '+label:label;
+    var sub=(group&&group.name&&group.name!=='Principal'?group.name+' · ':'')+(market.name||'PlayDoIt');
+    var sel={k:'pd',g:g.id,oid:o.id,mid:market.id,cn:child?(child.childName||child.shortName||''):'' ,
+             title:title,sub:sub,text:title+' — '+(market.name||'PlayDoIt'),am:am,line:pdLine(o.sv)};
+    return odd(sel,label,am) }
+  function pdMarketOdds(m,det){ return pdOddIds(m).map(function(id){ return det.oddsById[id] }).filter(function(o){ return o&&isFinite(pdAm(o.price)) }) }
+  function pdMarketBlock(g,group,market,det,open){
+    if(!market||market.typeId===31046||market.typeId===27000||market.typeId===219) return '';
+    var title=market.name||'Mercado', body='';
+    if(market.childMarketIds&&market.childMarketIds.length){
+      var rows=market.childMarketIds.map(function(cid){ var child=det.marketsById[cid]; if(!child) return '';
+        var os=pdMarketOdds(child,det); if(!os.length) return '';
+        return '<div class="bk-pd-row"><p class="bk-pd-name">'+esc(child.childName||child.shortName||title)+'</p>'+
+          '<div class="bk-pd-odds'+(os.length>2?' many':'')+'">'+os.map(function(o){ return pdOddBtn(g,group,market,child,o) }).join('')+'</div></div>' }).join('');
+      if(!rows) return ''; body=rows;
+    } else {
+      var os=pdMarketOdds(market,det);
+      if(market.typeId===223&&g.odds&&g.odds.sp) os=os.filter(function(o){
+        var mm=/\(([+-]?\d+(?:\.\d+)?)\)/.exec(o.name||''); if(!mm) return true; var line=parseFloat(mm[1]);
+        return line!==g.odds.sp.away.line&&line!==g.odds.sp.home.line });
+      if(market.typeId===225&&g.odds&&g.odds.tot) os=os.filter(function(o){ return pdLine(o.sv)!==g.odds.tot.line });
+      if(!os.length) return '';
+      if(market.typeId===223) title='Hándicap alternativo';
+      if(market.typeId===225) title='Total alternativo';
+      body='<div class="bk-pd-row"><div class="bk-pd-odds'+(os.length>2?' many':'')+'">'+
+        os.map(function(o){ return pdOddBtn(g,group,market,null,o) }).join('')+'</div></div>';
+    }
+    return '<details class="bk-pd-market"'+(open?' open':'')+'><summary>'+esc(title)+'<span>PlayDoIt</span></summary><div class="bk-pd-body">'+body+'</div></details>' }
+  function moreMarkets(g){
+    if(!g.pdId) return card('PlayDoIt no trae este partido','No se encontró el partido en PlayDoIt; quedan los mercados de Partido y jugadores de respaldo.');
+    var det=S.pdDetail[g.id], st=S.pst[g.id];
+    if(!det){ if(st==='err'||st==='ok') return card('No se pudieron cargar los mercados de PlayDoIt','Revisa tu conexión.','<button type="button" class="bk-btn" data-retry-p="'+g.id+'">Intentar otra vez</button>');
+      return loading('Cargando mercados de PlayDoIt…') }
+    var groups=det.groups||[]; if(!groups.length) return card('Sin más mercados','PlayDoIt no publicó mercados adicionales para este partido.');
+    var sel=groups.filter(function(gr){ return gr.id===S.pdGroup })[0]||
+      groups.filter(function(gr){ return /TD Jugadores · Partido/.test(gr.name) })[0]||groups[0];
+    var chips='<div class="bk-pd-groups" role="group" aria-label="Mercados de PlayDoIt">'+groups.map(function(gr){
+      return '<button type="button" data-pdgroup="'+esc(gr.id)+'" aria-pressed="'+(gr.id===sel.id)+'">'+esc(gr.name)+'</button>' }).join('')+'</div>';
+    var blocks=sel.marketIds.map(function(mid,i){ return pdMarketBlock(g,sel,det.marketsById[mid],det,i===0) }).join('');
+    return chips+(blocks||'<p class="bk-empty">Sin mercados disponibles en esta sección.</p>')+
+      '<p class="bk-fine">Mercados y momios copiados de PlayDoIt. Simulador sin dinero.</p>' }
   function detail(g,asg){
     var head='<div class="bk-match"><div class="bk-mt">'+logo(g.away)+'<b>'+esc(g.away.name)+'</b></div><span class="bk-at">@</span><div class="bk-mt">'+logo(g.home)+'<b>'+esc(g.home.name)+'</b></div>'+
       '<span class="bk-when">'+kick(g.date)+' '+stTag(g)+'</span></div>';
     var tabs='<div class="bk-tabs" role="tablist" aria-label="Tipo de apuesta">'+TABS.map(function(t){ return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>' }).join('')+'</div>';
-    if(S.tab!=='game'&&!S.props[g.id]&&S.pst[g.id]!=='loading'&&S.pst[g.id]!=='err') loadProps(g.id);
-    return '<section class="bk-detail" id="bkDetail"'+(asg?' data-asg':'')+'>'+head+tabs+'<div class="bk-pane">'+(S.tab==='game'?gameMarkets(g):players(g))+'</div></section>' }
+    if(S.tab!=='game'&&(!S.props[g.id]||(S.tab==='more'&&!S.pdDetail[g.id]))&&S.pst[g.id]!=='loading'&&S.pst[g.id]!=='err') loadProps(g.id);
+    return '<section class="bk-detail" id="bkDetail"'+(asg?' data-asg':'')+'>'+head+tabs+'<div class="bk-pane">'+(S.tab==='game'?gameMarkets(g):S.tab==='more'?moreMarkets(g):players(g))+'</div></section>' }
   function findGame(gs,a,h){ for(var i=0;i<gs.length;i++){ if(gs[i].away.ab===a&&gs[i].home.ab===h) return gs[i] } return null }
   function pickBody(){
     var w=pickWeek();
@@ -4010,7 +4201,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     if(S.sent) return sentCard(w);
     if(!S.boards.pick) return S.err?errBox():loading('Cargando momios…');
     var g=findGame(S.boards.pick.games,as[1],as[2]);
-    if(!g) return card('No encontré tu partido en ESPN',esc(as[1]+' @ '+as[2])+' no aparece en la Semana '+w.n+'. Avísale a Diego.');
+    if(!g) return card('No encontré tu partido',esc(as[1]+' @ '+as[2])+' no aparece en la Semana '+w.n+'. Avísale a Diego.');
     if(S.gid!==g.id){ S.gid=g.id }
     var info='<div class="bk-assign"><span class="bk-asg-t">Tu partido · Semana '+w.n+'</span><b>'+esc(g.away.ab+' @ '+g.home.ab)+'</b> <span>'+kick(g.date)+'</span>'+
       '<ul><li>Elige 1 o 2 selecciones de este partido.</li><li>Momio total mínimo <b>-125 (1.80)</b>.</li><li>Cierre: domingo 11:45 AM. Ya enviado no se cambia.</li></ul></div>';
@@ -4097,7 +4288,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     y+=40; x.fillStyle='#4c5963'; x.font='600 20px '+F; x.fillText(L.length+(L.length===1?' selección':' selecciones'),P,y);
     x.fillStyle='#f4f6f7'; x.fillRect(0,H-64,W,64); x.fillStyle='#4c5963'; x.font='600 19px '+F;
     var when=new Date().toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-    x.fillText('Simulador sin dinero · momios DraftKings vía ESPN · '+when,P,H-26);
+    x.fillText('Simulador sin dinero · '+(L.every(function(l){return l.r.src==='playdoit'})?'momios PlayDoIt':'momios del Book')+' · '+when,P,H-26);
     var out=c.toDataURL('image/jpeg',.88), q=.8; while(out.length>800000&&q>.4){ out=c.toDataURL('image/jpeg',q); q-=.1 }
     return out }) }
   function sendPick(){
@@ -4157,6 +4348,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
     if((b=t.closest('[data-back]'))){ var id=S.gid; S.gid=null; render(); var c=id&&body.querySelector('[data-open="'+id+'"]'); c&&c.closest('.bk-game').scrollIntoView({block:'center'}); return }
     if((b=t.closest('[data-tab]'))){ S.tab=b.getAttribute('data-tab'); render(); return }
     if((b=t.closest('[data-team]'))){ S.team=b.getAttribute('data-team'); render(); return }
+    if((b=t.closest('[data-pdgroup]'))){ S.pdGroup=b.getAttribute('data-pdgroup'); render(); return }
     if((b=t.closest('[data-rm]'))){ var k=b.getAttribute('data-rm'); S.slips[S.mode]=cur().filter(function(l){ return l.k!==k }); S.arm=0; after(); return }
     if((b=t.closest('[data-retry]'))){ S.err=null; render(); loadBoard(); return }
     if((b=t.closest('[data-retry-p]'))){ var g=b.getAttribute('data-retry-p'); S.pst[g]=null; loadProps(g,true); render(); return }
@@ -4180,14 +4372,14 @@ body:not([data-view="semana"]) .install-cta{display:none}
   function visible(){ return !root.hidden&&document.visibilityState!=='hidden' }
   function refresh(force){
     if(force||!S.sbAt||Date.now()-S.sbAt>BOARD_MS) loadBoard();
-    var ids={}; if(S.gid) ids[S.gid]=1; S.slips.pick.concat(S.slips.prac).forEach(function(l){ if(l.s.k==='pl'||l.s.k==='pr') ids[l.s.g]=1 });
+    var ids={}; if(S.gid) ids[S.gid]=1; S.slips.pick.concat(S.slips.prac).forEach(function(l){ if(l.s.k==='pl'||l.s.k==='pr'||l.s.k==='pd') ids[l.s.g]=1 });
     Object.keys(ids).forEach(function(id){ var p=S.props[id]; if(S.byId[id]&&(force||!p||Date.now()-p.at>PROPS_MS)) loadProps(id,true) }) }
   setInterval(function(){ if(visible()) refresh(false) },60000);
   document.addEventListener('visibilitychange',function(){ if(visible()) refresh(false) });
   if(window.MutationObserver) new MutationObserver(function(){ if(!root.hidden){ render(); refresh(false) } else document.body.classList.remove('bk-slip-open') }).observe(root,{attributes:true,attributeFilter:['hidden']});
   restore(); cleanCache();
   /* Solo para pruebas locales */
-  if(/^(localhost|127\.0\.0\.1|local)$/.test(location.hostname)) window.__bk={S:S,pAt:pAt,price:price,mainAm:mainAm,rungs:rungs,resolve:resolve,ticket:ticket,reconcile:reconcile,render:render};
+  if(/^(localhost|127\.0\.0\.1|local)$/.test(location.hostname)) window.__bk={S:S,pAt:pAt,price:price,mainAm:mainAm,rungs:rungs,resolve:resolve,ticket:ticket,reconcile:reconcile,render:render,pdAb:pdAb,pdAm:pdAm,pdParseEvents:pdParseEvents,pdParseDetail:pdParseDetail};
 }();
 </script>
 <script>
