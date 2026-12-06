@@ -14,17 +14,24 @@ async function getJson(url) {
   const routes = [
     `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
     `https://test.cors.workers.dev/?${url}`,
+    `https://api.cors.lol/?url=${encodeURIComponent(url)}`,
     url,
   ];
   let lastError;
-  for (const route of routes) {
-    try {
-      const res = await fetch(route, { headers: HEADERS });
-      if (!res.ok) throw new Error(`${res.status} ${route}`);
-      return await res.json();
-    } catch (error) {
-      lastError = error;
+  for (let round = 0; round < 3; round += 1) {
+    for (const route of routes) {
+      try {
+        const res = await fetch(route, {
+          headers: HEADERS,
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!res.ok) throw new Error(`${res.status} ${route}`);
+        return await res.json();
+      } catch (error) {
+        lastError = error;
+      }
     }
+    if (round < 2) await new Promise((resolve) => { setTimeout(resolve, 5000 * (round + 1)); });
   }
   throw lastError;
 }
