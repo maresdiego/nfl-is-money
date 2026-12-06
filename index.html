@@ -1670,16 +1670,10 @@ body.parley-live .dest-live span::after{content:" · LIVE";font-weight:800}
 .wrap:has(.preview-wrap:not([hidden])) .hero-main{grid-template-columns:1fr;padding-top:12px;padding-bottom:14px}
 .wrap:has(.preview-wrap:not([hidden])) .hero .scorebug{margin-top:0}
 .wrap:has(.preview-wrap:not([hidden])) .hero{padding-top:0;padding-bottom:0}
-/* ===== Accesos rápidos en la portada: Fantasy y Book + limpieza de Quiniela, Picks y tracker ===== */
-.quick-cta{margin:12px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-body:not([data-view="semana"]) .quick-cta{display:none}
-.quick-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:10px 12px;border:0;border-radius:14px;background:var(--pylon-action);color:var(--white);font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;letter-spacing:.03em;line-height:1.05;text-transform:uppercase;box-shadow:0 6px 18px var(--pylon-shadow);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.quick-btn.fan{background:var(--navy);box-shadow:0 6px 18px rgba(1,35,82,.28)}
-.quick-btn small{font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:none;opacity:.9}
-.quick-btn:active{transform:scale(.97)}
-.quick-btn:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
-.quick-btn.fan:focus-visible{outline-color:var(--pylon-action)}
-@media(max-width:360px){.quick-cta{gap:8px}.quick-btn{padding:10px 6px;font-size:19px}.quick-btn small{font-size:12px}}
+/* ===== Portada · «Tu semana» suelto (si la semana no tiene foto del previo) + limpieza de Quiniela, Picks y tracker ===== */
+.wk-solo{margin:12px 0 4px;border-radius:var(--r-lg);overflow:hidden;box-shadow:0 16px 36px rgba(1,35,82,.20)}
+.wk-solo[hidden],body:not([data-view="semana"]) .wk-solo{display:none}
+.wk-solo .wk-check{border-top:0}
 /* ===== Portada · «Tu semana»: checklist de Pick, Quiniela y Fantasy en lugar del texto del juego de la semana ===== */
 .wk-check{background:var(--navy);color:var(--white);padding:12px 18px 8px;border-top:1px solid rgba(255,255,255,.12)}
 .wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
@@ -1874,8 +1868,8 @@ body:not([data-view="semana"]) .quick-cta{display:none}
   <button type="button" class="navbtn" data-view-tab="fantasy" aria-pressed="false"><span class="nb-title">Fantasy</span><span class="nb-sub">Alineación con presupuesto</span></button>
   <button type="button" class="navbtn" data-view-tab="book" aria-pressed="false"><span class="nb-title">Book</span><span class="nb-sub">Arma tu pick con momios reales</span></button>
 </nav>
-<!-- Accesos rápidos de la portada: abren Fantasy y el Book (usan data-go-view, igual que otros enlaces) -->
-<div class="quick-cta" id="quickCta"><button type="button" class="quick-btn fan" data-go-view="fantasy"><span><span aria-hidden="true">🏈</span> Fantasy</span><small>Arma tu alineación</small></button><button type="button" class="quick-btn" data-go-view="book"><span><span aria-hidden="true">💵</span> Book</span><small>Arma tu pick</small></button></div>
+<!-- «Tu semana» va en la foto del previo; si la semana aún no tiene previo, sale aquí arriba -->
+<div class="wk-solo" id="wkSolo" hidden></div>
 <header class="hero">
   <div class="hero-main">
     <div>
@@ -5207,15 +5201,26 @@ body:not([data-view="semana"]) .quick-cta{display:none}
 }();
 </script>
 <script>
-/* Portada · «Tu semana». En el previo de la semana actual (DISPLAY_WEEK), en lugar del texto del juego de la semana,
-   un checklist de Pick, Quiniela y Fantasy: dice si ya lo hiciste o si está pendiente, con un botón que te lleva
-   directo. Solo lee (picks, quiniela_status, fantasy_status); no cambia cómo se guarda nada. Las semanas pasadas
-   conservan su texto. Se vuelve a revisar al regresar a la portada. */
+/* Portada · «Tu semana». Checklist de Pick, Quiniela y Fantasy de la semana actual (DISPLAY_WEEK): dice si ya lo
+   hiciste o si está pendiente, con un botón que te lleva directo. Siempre sale en la portada: en lugar del texto
+   de la foto del previo que se ve (de martes a jueves es el resumen de la semana pasada; después, el juego de la
+   semana). Si esa semana no tiene previo, sale arriba (#wkSolo). Al ver otras semanas, cada una conserva su texto.
+   Solo lee (picks, quiniela_status, fantasy_status); no cambia cómo se guarda nada. */
 !function(){
-  var W=+window.DISPLAY_WEEK||0, sec=document.getElementById('preview'+W), fig=sec&&sec.querySelector('.pv-hero'), cap=fig&&fig.querySelector('figcaption');
-  if(!W||!fig||!cap) return;
+  var W=+window.DISPLAY_WEEK||0, solo=document.getElementById('wkSolo');
+  if(!W||!solo) return;
   var box=document.createElement('div'); box.className='wk-check'; box.id='wkCheck';
-  fig.appendChild(box); cap.hidden=true;
+  var capOff=null;   /* el texto de la foto que el checklist está tapando */
+  function place(){
+    var v=document.body.getAttribute('data-view'), sw=String(window.SELECTED_WEEK||''), hw=String(window.__homeWeek?window.__homeWeek():W);
+    var sec=document.querySelector('.preview-wrap:not([hidden])'), fig=sec&&sec.querySelector('.pv-hero'), cap=fig&&fig.querySelector('figcaption');
+    var show=v==='semana'&&role!=='viewer'&&(sw===String(W)||sw===hw);
+    if(capOff&&(!show||capOff!==cap)){capOff.hidden=false; capOff=null}
+    if(!show){solo.hidden=true; if(box.parentNode) box.parentNode.removeChild(box); return}
+    if(fig&&cap){cap.hidden=true; capOff=cap; if(box.parentNode!==fig) fig.appendChild(box); solo.hidden=true}
+    else {if(box.parentNode!==solo) solo.appendChild(box); solo.hidden=false}
+  }
+  var pend=0, later=function(){if(!pend) pend=setTimeout(function(){pend=0; place()},0)};
   var db=null, me=null, role=null, ready=false, failed=false, data=null, seq=0;
   var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -5271,13 +5276,12 @@ body:not([data-view="semana"]) .quick-cta{display:none}
   }
   function onAuth(u){
     me=null; role=null; data=null; failed=false; seq++;
-    if(!u){ready=true; box.hidden=false; cap.hidden=true; return render()}
+    if(!u){ready=true; place(); return render()}
     ready=false; render();
     db.collection('users').doc(u.uid).get().then(function(d){var x=d.exists?d.data():{};
       me=String(x.member||'').toUpperCase().trim()||null; role=x.role||null; ready=true;
-      /* Las cuentas de espectador no juegan: se queda el texto del juego de la semana */
-      if(role==='viewer'){box.hidden=true; cap.hidden=false; return}
-      box.hidden=false; cap.hidden=true; load()},function(){ready=true; failed=true; render()});
+      /* Las cuentas de espectador no juegan: no sale el checklist y la foto conserva su texto */
+      place(); if(role==='viewer') return; load()},function(){ready=true; failed=true; render()});
   }
   box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-wk-go]'); if(!b) return;
     var a=b.getAttribute('data-wk-go');
@@ -5285,9 +5289,12 @@ body:not([data-view="semana"]) .quick-cta{display:none}
     var t=tab(a); if(t){t.click(); window.scrollTo(0,0)}});
   /* Al volver a la portada o a la app, se revisa otra vez (por si acabas de mandar tu pick, quiniela o fantasy) */
   var again=function(){if(me&&db&&document.body.getAttribute('data-view')==='semana'&&!document.hidden) load()};
-  if(window.MutationObserver) new MutationObserver(again).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  if(window.MutationObserver){new MutationObserver(again).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+    /* Cambiar de vista o de semana muestra u oculta previos: el checklist se vuelve a acomodar */
+    var mo=new MutationObserver(later); mo.observe(document.body,{attributes:true,attributeFilter:['data-view']});
+    [].forEach.call(document.querySelectorAll('.preview-wrap'),function(x){mo.observe(x,{attributes:true,attributeFilter:['hidden']})})}
   document.addEventListener('visibilitychange',again);
-  render();
+  render(); place();
   var tries=0, iv=setInterval(function(){tries++; var app=null; try{app=firebase.app('quinielaApp')}catch(e){}
     if(app){clearInterval(iv); db=firebase.firestore(app); firebase.auth(app).onAuthStateChanged(onAuth)}
     else if(tries>40){clearInterval(iv); ready=true; render()}},250);
