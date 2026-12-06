@@ -11,7 +11,11 @@ const HEADERS = {
 };
 
 async function getJson(url) {
-  const routes = [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, url];
+  const routes = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    `https://test.cors.workers.dev/?${url}`,
+    url,
+  ];
   let lastError;
   for (const route of routes) {
     try {

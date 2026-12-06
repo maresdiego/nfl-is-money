@@ -3716,6 +3716,7 @@ body:not([data-view="semana"]) .install-cta{display:none}
   var PDQ='culture=es-ES&timezoneOffset=360&integration=playdoit2&deviceType=1&numFormat=en-GB&countryCode=MX';
   function pdFetch(path){ var u=PD+path;
     return getJSON('https://api.allorigins.win/raw?url='+encodeURIComponent(u))
+      .catch(function(){ return getJSON('https://test.cors.workers.dev/?'+u) })
       .catch(function(){ return getJSON(u) }) }
   var MIN_DEC=1.8, PER_GAME=2, MAX_LEGS=10, BOARD_MS=180000, PROPS_MS=600000, LS='bk_v1';
   var toast=function(m,ms){ if(window.__f7toast) window.__f7toast(m,ms) };
