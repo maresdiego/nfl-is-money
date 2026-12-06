@@ -3864,7 +3864,11 @@ body:not([data-view="semana"]) .quick-cta{display:none}
   function loadPdEvents(){
     if(S.pd.at&&Date.now()-S.pd.at<BOARD_MS) return Promise.resolve(S.pd.events);
     var snap='playdoit/events.json?v='+Math.floor(Date.now()/900000);
-    return getJSON(snap).catch(function(){ return pdFetch('GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281') }).then(function(d){
+    return getJSON(snap).then(function(d){
+      if(d&&d.fetchedAt&&Date.now()-new Date(d.fetchedAt)>1200000)
+        return pdFetch('GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281').catch(function(){ return d });
+      return d },
+      function(){ return pdFetch('GetEvents?'+PDQ+'&eventCount=0&sportId=0&champIds=3281') }).then(function(d){
       S.pd={events:pdParseEvents(d),at:Date.now(),err:false}; return S.pd.events },
       function(){ S.pd.err=true; return S.pd.events||[] }) }
   function applyPd(games){
@@ -3942,7 +3946,11 @@ body:not([data-view="semana"]) .quick-cta{display:none}
     if(!force&&S.pdDetail[gid]&&S.props[gid]&&Date.now()-S.props[gid].at<PROPS_MS){ S.pst[gid]='ok'; return Promise.resolve() }
     S.pst[gid]='loading';
     var p=getJSON('playdoit/details/'+encodeURIComponent(g.pdId)+'.json?v='+Math.floor(Date.now()/900000))
-      .catch(function(){ return pdFetch('GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false') })
+      .then(function(d){
+        if(d&&d.fetchedAt&&Date.now()-new Date(d.fetchedAt)>1200000)
+          return pdFetch('GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false').catch(function(){ return d });
+        return d },
+        function(){ return pdFetch('GetEventDetails?'+PDQ+'&eventId='+encodeURIComponent(g.pdId)+'&showNonBoosts=false') })
       .then(function(d){ var det=pdParseDetail(d,gid); S.pdDetail[gid]=det;
         var o={at:Date.now(),P:det.P,src:'playdoit'}; S.props[gid]=tagG(gid,o); lsSet(k,o); S.pst[gid]='ok' })
       .catch(function(){ S.pd.err=true;
