@@ -1087,6 +1087,12 @@ select.fxm-in,.fxs-cap select{-webkit-appearance:none;appearance:none;padding-ri
 .fxm-add{justify-self:center;width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;border:1.5px solid var(--navy);border-radius:50%;background:var(--surface);color:var(--navy);font-size:21px;line-height:1;cursor:pointer}
 .fxm-add.on{border-color:var(--green);background:var(--green);color:#fff;font-size:16px;font-weight:700}
 .fxm-add.off{opacity:.3}
+/* Jugador que no te alcanza: candado en lugar del +, renglón apagado y cuánto te falta */
+.fxm-row.broke .fxm-sh,.fxm-row.broke .fxm-nm,.fxm-row.broke .fxm-mt,.fxm-row.broke .fxm-n:not(.fxm-pr){opacity:.4}
+.fxm-row.broke .fxm-pr{color:var(--red)}
+.fxm-add.lock{border-color:var(--line);background:var(--surface2);color:var(--muted)}
+.fxm-add.lock svg{width:15px;height:15px;display:block}
+.fxm-lk{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;line-height:1.25;color:var(--red)}
 .fxm-who{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;padding:2px 0;cursor:pointer}
 .fxm-sh{flex:0 0 32px;display:flex;flex-direction:column;align-items:center}
 .fxm-sh svg{width:30px;height:27px;display:block}
@@ -4374,6 +4380,8 @@ body:not([data-view="semana"]) .quick-cta{display:none}
      R se calcula cada semana para que la alineación ideal (el mejor proyectado en cada posición)
      cueste 1.6 veces el presupuesto: no alcanza para todas las estrellas. */
   var CAP=50000, MIN=3000, STRETCH=1.6, ALPHA=0.5, GAMMA=1.3;
+  /* Razones de dinero (whyNot): con cualquiera de las dos, el jugador sale con candado en el mercado */
+  var NO_MONEY='No te alcanza', NO_RESERVE='Te dejaría sin dinero para llenar las demás posiciones';
   var DEEP={QB:24,RB:48,WR:72,TE:24,K:24,DEF:24};
   var SL='https://api.sleeper.app/v1/', SLC='https://api.sleeper.com/';
   var POSQ=POSS.map(function(p){return 'position%5B%5D='+p}).join('&');
@@ -4598,12 +4606,16 @@ body:not([data-view="semana"]) .quick-cta{display:none}
       return 'Ya llenaste '+ls.join(' y ')+': toca a uno en el campo para cambiarlo';
     }
     var budget=CAP-spent(mine)+cost(mine,sl), maxPick=budget-reserveFor(sl);
-    return p.s>budget?'No te alcanza':p.s>maxPick?'Te dejaría sin dinero para llenar las demás posiciones':'';
+    return p.s>budget?NO_MONEY:p.s>maxPick?NO_RESERVE:'';
   }
+  /* Cuánto le falta a tu presupuesto para este jugador, contando lo mínimo para llenar las demás posiciones */
+  function moneyShort(id){var sl=autoSlot(id), p=pool[id]; if(!sl||!p) return 0;
+    return Math.max(0,p.s-(CAP-spent(mine)+cost(mine,sl)-reserveFor(sl)))}
   function addPlayer(id){
     if(busy) return;
     if(role==='viewer'){say('Tu cuenta es solo para ver: no puedes armar alineación.',true);return}
-    var why=whyNot(id); if(why){say(why,true);return}
+    var why=whyNot(id); if(why){var sh=(why===NO_MONEY||why===NO_RESERVE)?moneyShort(id):0;
+      say(sh?'No te alcanza para '+pool[id].n+': te faltan '+money(sh)+(why===NO_RESERVE?' (tienes que dejar dinero para llenar las demás posiciones)':'')+'.':why,true);return}
     var back=!!openSlot; setSlot(autoSlot(id),id);
     if(back) showField();
   }
@@ -5030,14 +5042,17 @@ body:not([data-view="semana"]) .quick-cta{display:none}
     lst.sort(function(a,b){if(k==='n')return pool[a].n.localeCompare(pool[b].n);return (v(b)-v(a))*(d<0?1:-1)||pool[b].a-pool[a].a});
     return lst;
   }
+  var LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
   function marketRow(id){
     var p=pool[id], now=Date.now(), inLu=!!slotIn(mine,id), why=inLu?'':whyNot(id), gone=p.k<=now, sv=SEAS[id], canPlay=role!=='viewer';
     var stx=p.i?'<i class="fxm-st q" title="'+esc(INJ[p.i]||p.i)+'">? '+esc(INJ[p.i]||p.i)+'</i>':'<i class="fxm-st ok" aria-hidden="true">✓</i>';
+    var short=canPlay&&!gone&&(why===NO_MONEY||why===NO_RESERVE)?moneyShort(id):0;
     var btn=!canPlay?'<span></span>':inLu?'<button type="button" class="fxm-add on" data-fx-rm="'+id+'" aria-label="Quitar a '+esc(p.n)+' de tu alineación">✓</button>':
+      short?'<button type="button" class="fxm-add lock" data-fx-add="'+id+'" aria-label="'+esc(p.n)+': no te alcanza, te faltan '+money(short)+'">'+LOCK+'</button>':
       '<button type="button" class="fxm-add'+(why?' off':'')+'" data-fx-add="'+id+'" aria-label="Agregar a '+esc(p.n)+(why?' ('+esc(why)+')':'')+'">+</button>';
-    return '<div class="fxm-row'+(inLu?' in':'')+(gone?' gone':'')+'">'+btn+
+    return '<div class="fxm-row'+(inLu?' in':'')+(gone?' gone':'')+(short?' broke':'')+'">'+btn+
       '<button type="button" class="fxm-who" data-fx-info="'+id+'" aria-label="Ver la ficha de '+esc(p.n)+'"><span class="fxm-sh">'+shirt(tcolor(p.t),'rgba(11,13,16,.3)')+'<em>'+p.pos+'</em></span>'+
-      '<span class="fxm-tx"><span class="fxm-nm">'+esc(p.n)+stx+'</span><span class="fxm-mt">'+esc(p.t+(p.at?' @ ':' vs ')+p.o+' · '+(gone?'ya empezó':when(p.k)))+'</span></span></button>'+
+      '<span class="fxm-tx"><span class="fxm-nm">'+esc(p.n)+stx+'</span><span class="fxm-mt">'+esc(p.t+(p.at?' @ ':' vs ')+p.o+' · '+(gone?'ya empezó':when(p.k)))+'</span>'+(short?'<span class="fxm-lk">Te faltan '+money(short)+'</span>':'')+'</span></button>'+
       '<span class="fxm-n">'+pts(p.a)+'</span><span class="fxm-n">'+(sv?pts(sv[0]):'–')+'</span><span class="fxm-n fxm-pr">'+money(p.s)+'</span></div>';
   }
   function renderMarket(){
