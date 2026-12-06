@@ -859,7 +859,23 @@ body[data-view="book"] .hero,body[data-view="book"] .ticker,body[data-view="book
 .bk-tabs::-webkit-scrollbar{display:none}
 .bk-tabs button{flex:0 0 auto;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;white-space:nowrap}
 .bk-tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--white)}
-.bk-sec{margin:14px 0 8px;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.03em}
+/* Mercados plegables, como en PlayDoIt: tocar el título abre el mercado y tocarlo otra vez lo cierra */
+.bk-mk{border:1px solid var(--line);border-radius:12px;margin:10px 0 0;background:var(--surface);overflow:hidden}
+.bk-mk>summary{min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 14px;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800;line-height:1.1;color:var(--navy);letter-spacing:.01em;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.bk-mk>summary::-webkit-details-marker{display:none}
+.bk-mk>summary:focus-visible{outline:3px solid var(--pylon-action);outline-offset:-3px;border-radius:12px}
+.bk-mk[open]>summary{border-bottom:1px solid var(--line)}
+.bk-mk-t{flex:1;min-width:0}
+.bk-mk-c{flex:0 0 auto;width:9px;height:9px;margin:0 4px 4px 0;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.bk-mk[open]>summary .bk-mk-c{margin:4px 4px 0 0;transform:rotate(-135deg)}
+.bk-mk-b{padding:10px}
+.bk-mk-b .bk-pl{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;margin:0;background:transparent}
+.bk-mk-b .bk-pl:first-child{border-top:0;padding-top:0}
+.bk-mk-b .bk-pl:last-child{padding-bottom:0}
+.bk-mk-b .bk-empty{margin:0}
+.bk-mk-b>.bk-pd-row:first-child{padding-top:0}
+.bk-mk-b>.bk-pd-row:last-child{padding-bottom:0}
+@media(prefers-reduced-motion:reduce){.bk-mk-c{transition:none}}
 .bk-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bk-teamf{display:flex;gap:6px;margin:8px 0 0}
 .bk-teamf button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--navy);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer}
@@ -876,11 +892,6 @@ body[data-view="book"] .hero,body[data-view="book"] .ticker,body[data-view="book
 .bk-pd-groups::-webkit-scrollbar{display:none}
 .bk-pd-groups button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--navy);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;white-space:nowrap}
 .bk-pd-groups button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--white)}
-.bk-pd-market{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--surface);overflow:hidden}
-.bk-pd-market>summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:800;color:var(--navy);cursor:pointer;list-style:none}
-.bk-pd-market>summary::-webkit-details-marker{display:none}
-.bk-pd-market>summary span{margin-left:auto;color:var(--muted);font-size:var(--fs-xs);font-family:"JetBrains Mono",monospace}
-.bk-pd-body{padding:0 10px 10px}
 .bk-pd-row{padding:8px 0;border-top:1px solid var(--line)}
 .bk-pd-row:first-child{border-top:0}
 .bk-pd-name{font-weight:800;color:var(--ink);margin:0 0 6px}
@@ -4040,9 +4051,15 @@ body:not([data-view="semana"]) .quick-cta{display:none}
       '<div class="bk-grid"><span></span><span class="bk-hd">Hándicap</span><span class="bk-hd">Total</span><span class="bk-hd">Ganador</span>'+
       row('away','o')+row('home','u')+'</div>'+
       '<button type="button" class="bk-more" data-open="'+g.id+'">Jugadores y más apuestas <span aria-hidden="true">›</span></button></article>' }
+  /* Mercado plegable. Abre por defecto el primero de cada pestaña; lo que abras o cierres se recuerda
+     (S.mk) aunque la página se vuelva a dibujar al elegir un momio o al actualizarse. */
+  function mkOpen(key,def){ if(!S.mk) S.mk={}; return S.mk[key]===undefined?!!def:S.mk[key] }
+  function mk(key,title,inner,def){
+    return '<details class="bk-mk" data-mk="'+esc(key)+'"'+(mkOpen(key,def)?' open':'')+'><summary><span class="bk-mk-t">'+title+'</span><span class="bk-mk-c" aria-hidden="true"></span></summary>'+
+      '<div class="bk-mk-b">'+inner+'</div></details>' }
   function gameMarkets(g){
     var o=g.odds; if(!o) return card('Todavía no hay momios de partido','PlayDoIt aún no publica Ganador, Hándicap ni Total para este partido.');
-    var sec=function(t,a){ return '<h3 class="bk-sec">'+t+'</h3><div class="bk-two">'+a+'</div>' };
+    var n=0, sec=function(t,a){ var i=n++; return mk(g.id+'|game|'+i,t,'<div class="bk-two">'+a+'</div>',i===0) };
     return sec('Ganador',odd({k:'ml',g:g.id,s:'away'},g.away.name,o.ml.away,'wide')+odd({k:'ml',g:g.id,s:'home'},g.home.name,o.ml.home,'wide'))+
       sec('Hándicap',odd({k:'sp',g:g.id,s:'away'},g.away.name+' '+(isFinite(o.sp.away.line)?sgn(o.sp.away.line):''),o.sp.away.am,'wide')+
                      odd({k:'sp',g:g.id,s:'home'},g.home.name+' '+(isFinite(o.sp.home.line)?sgn(o.sp.home.line):''),o.sp.home.am,'wide'))+
@@ -4058,10 +4075,10 @@ body:not([data-view="semana"]) .quick-cta{display:none}
     if(!pr){ if(st==='err') return card('No se pudieron cargar los jugadores','Revisa tu conexión.','<button type="button" class="bk-btn" data-retry-p="'+g.id+'">Intentar otra vez</button>'); return loading('Cargando jugadores…') }
     var P=pr.P, out='<div class="bk-teamf" role="group" aria-label="Equipo">'+[['all','Ambos'],['away',g.away.ab],['home',g.home.ab]].map(function(t){
       return '<button type="button" data-team="'+t[0]+'" aria-pressed="'+(S.team===t[0])+'">'+esc(t[1])+'</button>' }).join('')+'</div>';
-    TAB_STATS[S.tab].forEach(function(st){
+    TAB_STATS[S.tab].forEach(function(st,i){
       var rows=Object.keys(P).filter(function(id){ var p=P[id]; return p.s[st]&&(S.team==='all'||p.tm===g[S.team].ab) })
         .sort(function(a,b){ return P[b].s[st].l-P[a].s[st].l });
-      out+='<h3 class="bk-sec">'+STATS[st].lbl+'</h3>'+(rows.length?rows.map(function(id){ return playerBlock(g,id,P[id],st,P[id].s[st]) }).join(''):'<p class="bk-empty">Sin líneas por ahora.</p>') });
+      out+=mk(g.id+'|'+st,STATS[st].lbl,rows.length?rows.map(function(id){ return playerBlock(g,id,P[id],st,P[id].s[st]) }).join(''):'<p class="bk-empty">Sin líneas por ahora.</p>',i===0) });
     return out+'<p class="bk-fine">'+(pr.src==='playdoit'?'Líneas, momios y escaleras copiados de PlayDoIt.':'PlayDoIt no respondió: líneas de respaldo vía ESPN y momios calculados por la página (aproximados).')+'</p>' }
 
   function pdCleanLabel(child,market,o){
@@ -4099,7 +4116,7 @@ body:not([data-view="semana"]) .quick-cta{display:none}
       body='<div class="bk-pd-row"><div class="bk-pd-odds'+(os.length>2?' many':'')+'">'+
         os.map(function(o){ return pdOddBtn(g,group,market,null,o) }).join('')+'</div></div>';
     }
-    return '<details class="bk-pd-market"'+(open?' open':'')+'><summary>'+esc(title)+'<span>PlayDoIt</span></summary><div class="bk-pd-body">'+body+'</div></details>' }
+    return mk(g.id+'|pd|'+market.id,esc(title),body,open) }
   function moreMarkets(g){
     if(!g.pdId) return card('PlayDoIt no trae este partido','No se encontró el partido en PlayDoIt; quedan los mercados de Partido y jugadores de respaldo.');
     var det=S.pdDetail[g.id], st=S.pst[g.id];
@@ -4163,8 +4180,9 @@ body:not([data-view="semana"]) .quick-cta{display:none}
     body.innerHTML=S.mode==='pick'?pickBody():pracBody();
     renderSlip(); upd();
     /* Cada escalera arranca centrada en la línea del jugador */
-    [].forEach.call(body.querySelectorAll('.bk-lad'),function(l){ var n=l.querySelector('.near'); if(n) l.scrollLeft=Math.max(0,n.offsetLeft-l.clientWidth/2+n.offsetWidth/2) });
+    centerLad(body);
     if(Math.abs(window.pageYOffset-y)>2) window.scrollTo(0,y) }
+  function centerLad(el){ [].forEach.call(el.querySelectorAll('.bk-lad'),function(l){ var n=l.querySelector('.near'); if(n&&l.clientWidth) l.scrollLeft=Math.max(0,n.offsetLeft-l.clientWidth/2+n.offsetWidth/2) }) }
   function mark(){ [].forEach.call(body.querySelectorAll('.bk-odd[data-k]'),function(b){ b.setAttribute('aria-pressed',picked(b.getAttribute('data-k'))?'true':'false') }) }
 
   /* ---------- Boleto ---------- */
@@ -4297,6 +4315,9 @@ body:not([data-view="semana"]) .quick-cta{display:none}
         clearTimeout(S.armT); sendPick() } }
   });
   $('bkStake').addEventListener('input',function(){ renderSlip() });
+  /* Al abrir o cerrar un mercado: recordar cómo quedó y centrar sus escaleras en la línea */
+  body.addEventListener('toggle',function(e){ var d=e.target; if(!d||!d.classList||!d.classList.contains('bk-mk')) return;
+    if(!S.mk) S.mk={}; S.mk[d.getAttribute('data-mk')]=d.open; if(d.open) centerLad(d) },true);
   /* Los enlaces de "Mandar pick" (botón flotante y tarjeta) abren el book en «Mi pick del parley» */
   window.__bkOpen=function(m){ if(m) setMode(m); var t=document.querySelector('.navgrid [data-view-tab="book"]'); if(t) t.click(); else if(typeof switchView==='function') switchView('book');
     window.__navSync&&window.__navSync(); window.scrollTo(0,0) };
