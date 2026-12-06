@@ -1680,6 +1680,31 @@ body:not([data-view="semana"]) .quick-cta{display:none}
 .quick-btn:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .quick-btn.fan:focus-visible{outline-color:var(--pylon-action)}
 @media(max-width:360px){.quick-cta{gap:8px}.quick-btn{padding:10px 6px;font-size:19px}.quick-btn small{font-size:12px}}
+/* ===== Portada · «Tu semana»: checklist de Pick, Quiniela y Fantasy en lugar del texto del juego de la semana ===== */
+.wk-check{background:var(--navy);color:var(--white);padding:12px 18px 8px;border-top:1px solid rgba(255,255,255,.12)}
+.wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.wk-tag{font-family:"JetBrains Mono",monospace;font-size:var(--fs-xs);font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--on-dark-accent)}
+.wk-sum{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--on-dark-text);white-space:nowrap}
+.wk-list{list-style:none;margin:0;padding:0}
+.wk-it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.wk-it:first-child{border-top:0}
+.wk-ic{width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.35);color:#fff}
+.wk-ic svg{width:14px;height:14px;display:block}
+.wk-it.done .wk-ic{background:var(--green);border-color:var(--green)}
+.wk-it.todo .wk-ic{border-color:var(--pylon-action)}
+.wk-it.off .wk-ic{border-style:dashed}
+.wk-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.wk-tt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;line-height:1;text-transform:uppercase}
+.wk-pill{font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.06em;line-height:1;padding:3px 7px;border-radius:999px;text-transform:uppercase}
+.wk-it.done .wk-pill{background:rgba(46,170,96,.25);color:#86e3ab}
+.wk-it.todo .wk-pill{background:rgba(242,92,5,.25);color:#ffb38a}
+.wk-it.off .wk-pill{background:rgba(255,255,255,.12);color:var(--on-dark-text)}
+.wk-sub{font-size:13.5px;line-height:1.3;color:var(--on-dark-text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.wk-go{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.wk-it.todo .wk-go{border-color:var(--pylon-action);background:var(--pylon-action)}
+.wk-go:active{transform:scale(.96)}
+.wk-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:360px){.wk-check{padding:12px 12px 6px}.wk-it{gap:8px}.wk-go{padding:0 11px;font-size:13px}.wk-tt{font-size:19px}}
 /* Quiniela: sin bienvenida (la info ya está en el cuadro azul), un solo "Entrar", sin notas al pie de tablas */
 #viewQuiniela .q-welcome{display:none}
 #qAuthView .q-tabs{display:none}
@@ -5179,6 +5204,93 @@ body:not([data-view="semana"]) .quick-cta{display:none}
     else if(tries>40){clearInterval(iv);say('No se pudo conectar. Recarga la página.',true)}},250);
   if(window.MutationObserver) new MutationObserver(function(){if(visible()){if(!started)start();else tickAll()}}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&started)tickAll()});
+}();
+</script>
+<script>
+/* Portada · «Tu semana». En el previo de la semana actual (DISPLAY_WEEK), en lugar del texto del juego de la semana,
+   un checklist de Pick, Quiniela y Fantasy: dice si ya lo hiciste o si está pendiente, con un botón que te lleva
+   directo. Solo lee (picks, quiniela_status, fantasy_status); no cambia cómo se guarda nada. Las semanas pasadas
+   conservan su texto. Se vuelve a revisar al regresar a la portada. */
+!function(){
+  var W=+window.DISPLAY_WEEK||0, sec=document.getElementById('preview'+W), fig=sec&&sec.querySelector('.pv-hero'), cap=fig&&fig.querySelector('figcaption');
+  if(!W||!fig||!cap) return;
+  var box=document.createElement('div'); box.className='wk-check'; box.id='wkCheck';
+  fig.appendChild(box); cap.hidden=true;
+  var db=null, me=null, role=null, ready=false, failed=false, data=null, seq=0;
+  var CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var tab=function(v){return document.querySelector('.navgrid [data-view-tab="'+v+'"]')};
+  var kicks=function(){return (window.QUINIELA_KICKOFFS||[]).map(function(k){return new Date(k).getTime()}).filter(function(x){return !isNaN(x)})};
+  var season=function(){return String((window.WEEK_SUNDAYS||['2026'])[0]).slice(0,4)};
+  /* El pick del parley cierra el domingo de la semana a las 11:45 a.m. (CDMX), igual que en el Book */
+  var pickClose=function(){var d=(window.WEEK_SUNDAYS||[])[W-1]; return d?new Date(d+'T11:45:00-06:00').getTime():0};
+  function assigned(){var A=window.PARTIDOS_ASIGNADOS, L=A&&(A[W]||A[String(W)]); if(!L) return null;
+    for(var i=0;i<L.length;i++){if(String(L[i][0]).toUpperCase()===me) return L[i]} return null}
+  function row(k,title,pill,sub,btn,act){
+    return '<li class="wk-it '+k+'"><span class="wk-ic" aria-hidden="true">'+(k==='done'?CHECK:'')+'</span>'+
+      '<span class="wk-tx"><span class="wk-tt">'+title+(pill?'<span class="wk-pill">'+pill+'</span>':'')+'</span><span class="wk-sub">'+sub+'</span></span>'+
+      '<button type="button" class="wk-go" data-wk-go="'+act+'" aria-label="'+esc(btn+' · '+title)+'">'+esc(btn)+'</button></li>'}
+  function render(){
+    var head='<div class="wk-head"><span class="wk-tag">Tu semana '+W+'</span>', now=Date.now(), ok=0;
+    var all=function(sub){return box.innerHTML=head+'</div><ul class="wk-list">'+row('off','Pick','',sub[0],'Ir','pick')+row('off','Quiniela','',sub[1],'Ir','quiniela')+row('off','Fantasy','',sub[2],'Ir','fantasy')+'</ul>'};
+    if(!ready||(me&&!data&&!failed)) return all(['Revisando…','Revisando…','Revisando…']);
+    if(failed) return all(['No se pudo revisar.','No se pudo revisar.','No se pudo revisar.']);
+    if(!me) return all(['Entra con tu cuenta para ver si ya lo mandaste.','Entra para ver cuántos partidos llevas.','Entra para ver tu alineación.']);
+    var D=data, ks=kicks(), open=ks.filter(function(k){return k>now}).length, last=ks.length?Math.max.apply(null,ks):0, p, q, f;
+    /* Pick del parley */
+    var as=assigned();
+    if(D.pick===undefined) p=row('off','Pick','','No se pudo revisar.','Ir','pick');
+    else if(D.pick){ok++; p=row('done','Pick','Hecho','Mandado'+(D.pick.pickText?': '+esc(D.pick.pickText)+(D.pick.odds?' ('+esc(D.pick.odds)+')':''):'.'),'Ver','pick')}
+    else if(!as) p=row('off','Pick','','Todavía no tienes partido asignado.','Ver','pick');
+    else if(now>=pickClose()) p=row('off','Pick','Cerrado','Se cerró sin pick ('+esc(as[1]+' @ '+as[2])+').','Ver','pick');
+    else p=row('todo','Pick','Pendiente','Tu partido: '+esc(as[1]+' @ '+as[2])+'. Cierra el domingo 11:45 a.m.','Mandar','pick');
+    /* Quiniela: cuántos partidos llenaste de los de la semana */
+    var tot=ks.length, n=D.q;
+    if(n===undefined) q=row('off','Quiniela','','No se pudo revisar.','Ir','quiniela');
+    else if(tot&&n>=tot){ok++; q=row('done','Quiniela','Hecha','Completa: '+n+' de '+tot+' partidos.','Ver','quiniela')}
+    else if(tot&&!open) q=row('off','Quiniela','Cerrada','Llenaste '+n+' de '+tot+' partidos.','Ver','quiniela');
+    else q=row('todo','Quiniela','Pendiente',n?'Llevas '+n+' de '+tot+' partidos.':'Todavía no la llenas'+(tot?' ('+tot+' partidos).':'.'),n?'Seguir':'Llenar','quiniela');
+    /* Fantasy: posiciones llenas de tu alineación */
+    var fx=D.fx;
+    if(fx===undefined) f=row('off','Fantasy','','No se pudo revisar.','Ir','fantasy');
+    else if(fx.n>=fx.of){ok++; f=row('done','Fantasy','Hecho','Alineación completa: '+fx.n+' de '+fx.of+'.','Ver','fantasy')}
+    else if(last&&now>=last) f=row('off','Fantasy','Cerrado','Quedaste con '+fx.n+' de '+fx.of+' posiciones.','Ver','fantasy');
+    else f=row('todo','Fantasy','Pendiente',fx.n?'Llevas '+fx.n+' de '+fx.of+' posiciones.':'Todavía no armas tu alineación.',fx.n?'Seguir':'Armar','fantasy');
+    box.innerHTML=head+'<span class="wk-sum">'+ok+' de 3 listos</span></div><ul class="wk-list">'+p+q+f+'</ul>';
+  }
+  /* Cada cosa se revisa por separado: si una lectura falla, solo esa dice «No se pudo revisar». */
+  function load(){
+    if(!db||!me) return render();
+    var id=++seq, S=season(), v4=S*100+W>=202613, keys=[S+'_'+W+'_v4',S+'_'+W+'_v3'], out={};
+    Promise.all([
+      db.collection('picks').doc(W+'_'+me).get().then(function(d){out.pick=d.exists?(d.data()||{}):null},function(){}),
+      db.collection('quiniela_status').doc(W+'_'+me).get().then(function(d){out.q=d.exists?(Number((d.data()||{}).count)||0):0},function(){}),
+      db.collection('fantasy_status').where('key','in',keys).get().then(function(s){out.fx={n:0,of:v4?8:7};
+        s.forEach(function(d){var x=d.data()||{}; if(String(x.member||'').toUpperCase()===me) out.fx={n:Number(x.n)||0,of:x.key===keys[0]?8:7}})},function(){})
+    ]).then(function(){if(id!==seq) return; data=out; render()});
+  }
+  function onAuth(u){
+    me=null; role=null; data=null; failed=false; seq++;
+    if(!u){ready=true; box.hidden=false; cap.hidden=true; return render()}
+    ready=false; render();
+    db.collection('users').doc(u.uid).get().then(function(d){var x=d.exists?d.data():{};
+      me=String(x.member||'').toUpperCase().trim()||null; role=x.role||null; ready=true;
+      /* Las cuentas de espectador no juegan: se queda el texto del juego de la semana */
+      if(role==='viewer'){box.hidden=true; cap.hidden=false; return}
+      box.hidden=false; cap.hidden=true; load()},function(){ready=true; failed=true; render()});
+  }
+  box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-wk-go]'); if(!b) return;
+    var a=b.getAttribute('data-wk-go');
+    if(a==='pick'&&window.__bkOpen){window.__bkOpen('pick');return}
+    var t=tab(a); if(t){t.click(); window.scrollTo(0,0)}});
+  /* Al volver a la portada o a la app, se revisa otra vez (por si acabas de mandar tu pick, quiniela o fantasy) */
+  var again=function(){if(me&&db&&document.body.getAttribute('data-view')==='semana'&&!document.hidden) load()};
+  if(window.MutationObserver) new MutationObserver(again).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  document.addEventListener('visibilitychange',again);
+  render();
+  var tries=0, iv=setInterval(function(){tries++; var app=null; try{app=firebase.app('quinielaApp')}catch(e){}
+    if(app){clearInterval(iv); db=firebase.firestore(app); firebase.auth(app).onAuthStateChanged(onAuth)}
+    else if(tries>40){clearInterval(iv); ready=true; render()}},250);
 }();
 </script>
 <script>
